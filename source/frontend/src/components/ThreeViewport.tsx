@@ -5,7 +5,7 @@ import { disposeThreeObject } from '../utils/threeDisposal';
 import { createRetargetPreview } from '../utils/retargetPreview';
 import type { TransferPreview, TransferPreviewPlayback } from '../hooks/useRetargetTransfer';
 import { isThreeMesh, isThreeSkinnedMesh } from '../utils/threeTypeGuards';
-import { restoreWeightPreview, applyWeightPreviewForBone } from '../utils/weightPreview';
+import { createWeightPreview } from '../utils/weightPreview';
 import { findClosestBone, DEFAULT_MAX_BONE_PICK_DIST, findBoneByName } from '../utils/bonePicker';
 import type { SkinWeightEditMode } from '../utils/skinWeights';
 import type { RigToolMode } from '../utils/rigEdits';
@@ -362,6 +362,7 @@ const ThreeViewport: React.FC<ThreeViewportProps> = ({
     isSkinPaint?: boolean;
   } | null>(null);
   const viewportDisplayRef = useRef(createViewportDisplayController());
+  const weightPreviewRef = useRef<ReturnType<typeof createWeightPreview> | null>(null);
   const onPaintSkinVerticesRef = useRef(onPaintSkinVertices);
   const onSkinPaintStrokeStartRef = useRef(onSkinPaintStrokeStart);
   const onSkinPaintStrokeEndRef = useRef(onSkinPaintStrokeEnd);
@@ -2482,7 +2483,7 @@ const ThreeViewport: React.FC<ThreeViewportProps> = ({
       const helperVisible = canonicalHelper?.visible;
       if (canonical) canonical.visible = false;
       if (canonicalHelper) canonicalHelper.visible = false;
-      try { specs.forEach((spec) => {
+      const renderViewports = () => specs.forEach((spec) => {
         const grids = viewportGridRefs.current;
         if (grids) {
           updateThemeViewportGridVisibility(
@@ -2498,7 +2499,12 @@ const ThreeViewport: React.FC<ThreeViewportProps> = ({
         }
         renderer.clear(true, true, true);
         renderer.render(scene, spec.camera === cameraRef.current ? camera : spec.camera);
-      }); } finally {
+      });
+      try {
+        const preview = weightPreviewRef.current;
+        if (preview && !transfer && !wireframeEnabledRef.current) preview.render(renderViewports);
+        else renderViewports();
+      } finally {
         if (canonical && canonicalVisible !== undefined) canonical.visible = canonicalVisible;
         if (canonicalHelper && helperVisible !== undefined) canonicalHelper.visible = helperVisible;
       }
@@ -2969,16 +2975,15 @@ const ThreeViewport: React.FC<ThreeViewportProps> = ({
     boneHoverLabelRef.current = hoverLabel;
   }, [boneLabelScale, editorMode, selectedBoneName, skeleton, markerScale, isPrecisionMode, rigToolMode]);
 
-  // Weight preview visualization for the selected bone.
-  // Delegates to extracted pure helpers in utils/weightPreview.ts.
-  // Preserves exact prior behavior, backup/restore, color ramp, non-destructive.
   useEffect(() => {
-    if (!weightPreviewEnabled || !selectedBoneName || !skeleton) {
-      restoreWeightPreview(attachedModelRef.current);
-      return;
-    }
-    applyWeightPreviewForBone(attachedModelRef.current, selectedBoneName, skeleton);
-  }, [weightPreviewEnabled, selectedBoneName, skeleton]);
+    if (!root || !weightPreviewEnabled || !selectedBoneName || !skeleton) return;
+    const preview = createWeightPreview(root, selectedBoneName);
+    weightPreviewRef.current = preview;
+    return () => {
+      weightPreviewRef.current = null;
+      preview.dispose();
+    };
+  }, [root, weightPreviewEnabled, selectedBoneName, skeleton, materialSourceRevision]);
 
   // Apply transform mode from prop (for UI buttons) or default.
   // useEffect to react to prop changes and set on tc.

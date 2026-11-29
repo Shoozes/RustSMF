@@ -15,6 +15,8 @@ On touch screens, the toolbar and scene stay in place as the inspector,
 submodels, and menus scroll within their own areas. A one-finger drag in the
 3D view goes to the editor. Pinch-to-zoom remains available in the browser.
 Classic places its panels beside the scene on wider landscape screens.
+In Skin, picking a bone shows its influence immediately. The heat map follows
+brush strokes and the existing undo and redo controls.
 
 ## Local build and proof
 
@@ -35,7 +37,8 @@ downloads and reimport, storage behavior, Classic launch and theme switching,
 and actual retarget worker and WebAssembly delivery without cross-origin
 isolation. Classic coverage checks toolbar reachability across widths and opens,
 saves, and reopens a project at phone width. Touch tests exercise picker retry,
-scene drags, and independent panel scrolling in both layouts. Web artifacts
+scene drags, and independent panel scrolling in both layouts. Skin coverage
+checks the default weight preview, painting, and undo. Web artifacts
 and notices are under `source/frontend/dist-pages/`.
 
 ## Deploy

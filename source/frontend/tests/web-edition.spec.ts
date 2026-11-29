@@ -1,10 +1,11 @@
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { expectMotion, readAssetEvidence } from './helpers/asset-evidence';
-import { revealSecondaryCommands, workspaceControl } from './helpers/modern-shell';
+import { revealSecondaryCommands, selectWorkspace, workspaceControl } from './helpers/modern-shell';
 import { downloadBytes, pauseJourney, renameSubmodel, reopenProject, watchJourneyErrors } from './helpers/product-journey';
 import { captureReview } from './helpers/review-capture';
 import { createSkinnedGlbFixtureInput, createSkinnedGltfFixtureInputWithOptions } from './helpers/skinned-glb-fixture';
+import { hoverPickableBoneInViewport, paintOnMeshInViewport } from './helpers/viewport-interactions';
 
 const webPath = '/RustSMF/';
 const robot = fileURLToPath(new URL('../../../examples/rustsmf-demo.glb', import.meta.url));
@@ -88,6 +89,33 @@ test('Web Edition keeps edited files in the tab and downloads reusable projects 
   )).toEqual([]);
   expectDelivery(responses, /\/assets\/.*\.js$/, /(?:text|application)\/javascript/i);
   expectDelivery(responses, /\/assets\/.*\.css$/, /text\/css/i);
+  assertErrors();
+});
+
+test('Web Edition shows weights on bone selection and supports painting and undo', async ({ page }) => {
+  const assertErrors = watchJourneyErrors(page);
+  await page.goto(webPath);
+  await page.getByTestId('model-file-input').setInputFiles(robot);
+  const status = page.getByTestId('status-text');
+  await expect(status).toContainText('Loaded: rustsmf-demo.glb');
+  await selectWorkspace(page, 'skin');
+
+  const target = await hoverPickableBoneInViewport(page);
+  expect(target).not.toBeNull();
+  await page.mouse.click(target!.x, target!.y);
+  await expect(page.getByTestId('modern-skin-tool-paint')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('modern-skin-advanced').click();
+  await page.getByRole('tab', { name: 'Display', exact: true }).click();
+  await expect(page.getByTestId('skin-weight-preview-btn')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('modern-panel-close').click();
+
+  await page.getByRole('slider', { name: 'Size', exact: true }).press('End');
+  await page.getByRole('slider', { name: 'Strength', exact: true }).press('End');
+  expect(await paintOnMeshInViewport(page, { requireDirty: true })).toBe(true);
+  await expect(page.getByTestId('modern-skin-float')).toContainText('Unsaved weights');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(status).toContainText('Undid skin edit');
+  await expect(page.getByTestId('modern-skin-float')).not.toContainText('Unsaved weights');
   assertErrors();
 });
 

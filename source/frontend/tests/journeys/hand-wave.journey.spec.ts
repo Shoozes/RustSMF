@@ -21,7 +21,11 @@ import {
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(dirname, '../../../..');
-const journeyOutputDir = path.join(repoRoot, 'output', 'playwright', 'hand-wave-journey');
+const requestedOutputDir = process.env.RUSTSMF_HAND_WAVE_OUTPUT_DIR;
+if (requestedOutputDir && !path.isAbsolute(requestedOutputDir)) {
+  throw new Error('RUSTSMF_HAND_WAVE_OUTPUT_DIR must be an absolute path.');
+}
+const journeyOutputDir = requestedOutputDir || path.join(repoRoot, 'output', 'playwright', 'hand-wave-journey');
 const journeyVideoPath = path.join(journeyOutputDir, 'hand-wave-journey.webm');
 const wavingArm = {
   upperArm: 'SMF_Node_12',
@@ -426,14 +430,15 @@ async function insertWavePose(
 
 test('headless user journey creates and previews a hand-wave animation', async ({ browser }, testInfo) => {
   test.setTimeout(240_000);
-  await mkdir(journeyOutputDir, { recursive: true });
-  const priorScreenshots = (await readdir(journeyOutputDir, { withFileTypes: true }))
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.png'))
-    .map((entry) => rm(path.join(journeyOutputDir, entry.name), { force: true }));
-  await Promise.all([
-    ...priorScreenshots,
-    rm(journeyVideoPath, { force: true }),
-  ]);
+  if (requestedOutputDir) {
+    await mkdir(journeyOutputDir);
+  } else {
+    await mkdir(journeyOutputDir, { recursive: true });
+    const priorScreenshots = (await readdir(journeyOutputDir, { withFileTypes: true }))
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.png'))
+      .map((entry) => rm(path.join(journeyOutputDir, entry.name), { force: true }));
+    await Promise.all([...priorScreenshots, rm(journeyVideoPath, { force: true })]);
+  }
 
   const context = await browser.newContext({
     baseURL: testInfo.project.use.baseURL,
@@ -542,7 +547,6 @@ test('headless user journey creates and previews a hand-wave animation', async (
     await setRangeValue(page, 'skin-paint-strength', 1);
     await setRangeValue(page, 'skin-paint-target', 1);
     await setRangeValue(page, 'skin-paint-falloff', 1);
-    await (await workspaceControl(page, 'skin-weight-preview-btn')).click();
     await expect(page.getByTestId('skin-weight-preview-btn')).toContainText('Hide Weights');
     await (await workspaceControl(page, 'skin-paint-vertices-btn')).click();
     await expect(page.getByTestId('skin-paint-vertices-btn')).toContainText('Hide Vertices');

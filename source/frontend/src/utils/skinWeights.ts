@@ -904,22 +904,22 @@ export function editVertexBoneWeight(
   };
 }
 
-export function markSkinEdit(
-  state: SkinEditState,
-  meshId: string,
-  vertexIndex: number,
-): SkinEditState {
-  const editedVertices = new Map<string, Set<number>>();
-  for (const [id, vertices] of state.editedVertices) {
-    editedVertices.set(id, new Set(vertices));
-  }
+export function recordSkinEditVertex(edits: Map<string, Set<number>>, meshId: string, vertexIndex: number): void {
+  const vertices = edits.get(meshId);
+  if (vertices) vertices.add(vertexIndex);
+  else edits.set(meshId, new Set([vertexIndex]));
+}
 
-  const meshVertices = editedVertices.get(meshId) ?? new Set<number>();
-  meshVertices.add(vertexIndex);
-  editedVertices.set(meshId, meshVertices);
-
+export function markSkinEdits(state: SkinEditState, edits: ReadonlyMap<string, ReadonlySet<number>>): SkinEditState {
+  if (!edits.size) return state;
+  const editedVertices = new Map(state.editedVertices);
   const dirtyMeshIds = new Set(state.dirtyMeshIds);
-  dirtyMeshIds.add(meshId);
+  for (const [meshId, vertices] of edits) {
+    const combined = new Set(editedVertices.get(meshId));
+    for (const vertexIndex of vertices) combined.add(vertexIndex);
+    editedVertices.set(meshId, combined);
+    dirtyMeshIds.add(meshId);
+  }
 
   return {
     ...state,

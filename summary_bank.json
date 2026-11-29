@@ -267,7 +267,7 @@
         "source/frontend/tests/web-edition.spec.ts"
       ],
       "notes": [
-        "Pages uses the existing editor under /RustSMF/ with manual release and project downloads. The Pages marker in main.tsx scopes touch gestures and panel scrolling. Load feature__theme_system for Classic toolbar and theme focus, and workflow__preview_release for shared Help."
+        "Pages uses the existing editor under /RustSMF/ with manual deployment and project downloads. The Pages marker in main.tsx scopes touch gestures and panel scrolling. Load feature__theme_system for Classic toolbar and theme focus, workflow__preview_release for shared Help, or feature__skin_authoring for the live heat map, painting, and undo."
       ]
     },
     "workflow__game_ready_cli": {
@@ -694,9 +694,9 @@
         "Set paint separates target weight from brush flow and falloff; selected-weight Skin pts refresh posed positions through a non-serializable runtime WeakMap link and provide exact source-vertex paint targets while surface brushing remains the broad-stroke fallback.",
         "Skin diagnostics reads raw four-slot attributes for the hovered vertex and aggregate mesh counts, preserving invalid references/weights as stable issue codes instead of silently clamping them.",
         "Brush sampling exposes Rest / Bind, Frozen Current, and Live Animation modes; workspacePlayback is intentionally shared with animation authoring so the selected sample matches the displayed pose. Frozen Current owns a captured bone-matrix snapshot and Live Animation displays a safety warning.",
-        "Weight preview is a non-destructive vertex-color display; original color attributes and material vertex-color modes are restored on disable/export.",
+        "Skin shows the selected bone's live heat map by default. The draw-only preview shader reads the four skin slots and preserves source colors and material assignments.",
         "Modern starts Skin with a slim Pick/Paint/Erase/Smooth rail and contextual brush card. Tools exposes Brush/Weights/Display; Scene retains shared unsaved/export-block state without brush sliders. Pick selects bones and Smooth needs no selected bone. Original retains its full panel. Workspace task tests own drawer reachability; component tests own clean/dirty/blocked notice rendering.",
-        "Batch history comparisons use a mesh/vertex snapshot index rather than repeated linear scans.",
+        "Batch history comparisons use a mesh/vertex snapshot index. Dirty vertex sets merge once per brush dab or batch edit.",
         "Skin undo/redo entries are bounded to 50 entries and 32 MiB per direction; oldest-entry eviction reports through the status surface."
       ]
     },

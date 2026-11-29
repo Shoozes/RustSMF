@@ -27,6 +27,11 @@ Drag to orbit · Right-drag to pan · Scroll to zoom. [User guide](docs/user/REA
 
 In the Web Edition, models are processed in your browser. Use **Save Project** before closing the tab, then open the downloaded `.rsproj` to resume.
 
+To try weight painting in the Web Edition, open Signal Robot, choose **Skin**,
+and pick a bone such as **Wrist**. Its influence appears on the model and
+updates as you paint. Use **Tools → Display → Hide Weights** to view the
+original materials.
+
 ### Classic workspace
 
 For the familiar GameMaker-inspired layout, use **Open Classic** above or choose **More → Theme → Classic (Original SMF)** in the Web Edition. The **Theme** selector in Classic returns you to Modern.

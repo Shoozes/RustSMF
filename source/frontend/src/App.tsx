@@ -1478,7 +1478,7 @@ export default function App() {
             selectedObjectIds={selectedOutlinerIds}
             selectionOverlayRevision={outlinerRevision}
             materialSourceRevision={materialSourceRevision}
-            weightPreviewEnabled={showWeightPreview}
+            weightPreviewEnabled={workspace.showWeightSection && showWeightPreview && !!selectedBoneName}
             transformMode={transformMode}
             onSetTransformMode={setTransformMode}
             boneTransformOwner={boneTransformOwner}

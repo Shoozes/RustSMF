@@ -1,5 +1,38 @@
 # RustSMF History
 
+<a id="live-weight-paint-20261129"></a>
+## 2026-11-29 - Live skin weights and large-brush timing
+
+Skin shows the selected bone's influence on pick, during a stroke, and on undo
+and redo. The draw-only preview reads live skin attributes and preserves the
+source geometry colors and material assignments used for export. Dirty vertex
+sets merge once per dab or batch edit. Each stroke keeps one history entry.
+
+The browser benchmark on the 39,200-triangle plane measured 493.8 ms before
+and 84.4 ms after for the largest brush, with 14,752 vertices edited in both
+runs. The installed WebView2 build measured 37.8 ms for the largest brush in
+that case, with 14,761 vertices edited. These are median times to the next
+animation frame across three runs per setting. The installed timings have no
+matched pre-fix desktop run.
+
+The local Windows installer SHA-256 is
+`95112766e6c3cb216d8d63be83b806d0f3cd236a02dc9c4a30368ab7ef8d85f6`.
+The installed executable matched the installer payload. The isolated test
+opened the bundled Signal Robot through the native picker, verified the
+2,160-vertex stroke before pointer-up, and restored the original materials
+after hiding weights. The installation and test registration were removed.
+Default recovery was unchanged.
+
+The full browser Hand Wave journey passed, including torso and sleeve weight
+repair, GLB export, and project reopen with 24 joints and 13 clips. The ordered
+rerun logged a Windows libuv teardown assertion and exited zero. Its 73.12-second
+recording decoded in full. The `weight-paint-installer-20261129-ad49eb8` evidence
+run retains source hashes, exact installer and execution receipts, timing
+samples, captures, and the recording. The existing public Windows preview
+retains its own installer and release evidence.
+
+<!-- AI-edited: 2026-11-29 | agent=Codex/root | task=weight-paint-closeout | change=record renderer, brush, hand-wave and release evidence -->
+
 <a id="glb-morph-defaults-20261117"></a>
 ## 2026-11-17 - Direct GLB morph defaults during playback
 

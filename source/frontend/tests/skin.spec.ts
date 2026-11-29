@@ -73,6 +73,13 @@ test.describe('RustSMF skin flow (Chromium)', () => {
       await page.getByTestId('modern-skin-advanced').click();
       await expect(page.getByTestId('skin-advanced-panel')).toBeVisible();
       await expect(page.getByTestId('inspector-selected')).toHaveText(hit!.bone);
+      await page.getByRole('tab', { name: 'Display', exact: true }).click();
+      const weights = page.getByTestId('skin-weight-preview-btn');
+      await expect(weights).toHaveAttribute('aria-pressed', 'true');
+      await weights.click();
+      await expect(weights).toHaveAttribute('aria-pressed', 'false');
+      await weights.click();
+      await expect(weights).toHaveAttribute('aria-pressed', 'true');
       await page.getByTestId('modern-panel-close').click();
       await expect(page.getByTestId('modern-skin-tool-paint')).toBeEnabled();
 

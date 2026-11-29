@@ -58,8 +58,8 @@ The 0.2.1 installer uses the earlier drawer layout. Source builds have task tabs
 - **Materials:** use **Repair materials** with the matching OBJ, MTL and textures. Ambiguous matches leave your model unchanged.
 - **Rig:** select a bone to pose it. Hierarchy edits and rig metadata are under Tools. For an unrigged static FBX/OBJ, use **Prepare root skeleton** first.
 - **Animate:** create a clip, set its duration, then add keys. Use **Branch** to key a selected limb. **Solve & bake IK keys** creates an undoable edit.
-- **Skin:** choose **Pick (Q)**, select a bone, then drag to paint. Use **P** to paint, **E** to erase, **S** to smooth, and brackets to resize the brush.
-- **Skin settings:** **Rest / Bind** is the default. Advanced offers frozen/live poses, exact vertices, normalization and auto-skin. **Show Weights** previews influence.
+- **Skin:** choose **Pick (Q)**, select a bone, then drag to paint. In current source and Web Edition, the heat map appears on selection and updates during the stroke. Use **P** to paint, **E** to erase, **S** to smooth, and brackets to resize the brush.
+- **Skin settings:** **Rest / Bind** is the default. Advanced offers frozen/live poses, exact vertices, normalization and auto-skin. Use **Hide Weights** in **Tools → Display** to see the original materials in Modern.
 - **History:** Undo and Redo follow edit order. Unsaved changes and blocked exports stay visible.
 
 Space activates a focused button. Outside controls, it toggles playback.

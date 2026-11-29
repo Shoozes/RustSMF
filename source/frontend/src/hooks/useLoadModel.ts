@@ -103,7 +103,8 @@ import {
   cloneSkinEditState,
   getDirtySkinExportBlockReason,
   hasDirtySkinEdits,
-  markSkinEdit,
+  markSkinEdits,
+  recordSkinEditVertex,
   editVertexBoneWeight,
   restoreSkinVertexSnapshots,
   sameVertexSkinWeights,
@@ -388,7 +389,9 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
   const animationEditStateRef = useRef<AnimationEditState>(animationEditState);
 
   // Selected-bone weight preview toggle.
-  const [showWeightPreview, setShowWeightPreview] = useState(false);
+  const [showModelWeightPreview, setShowModelWeightPreview] = useState(false);
+  const [showSkinWeightPreview, setShowSkinWeightPreview] = useState(true);
+  const showWeightPreview = ui.editorMode === 'skin' ? showSkinWeightPreview : showModelWeightPreview;
 
   // Transform mode for the gizmo; Inspector buttons select translate/rotate/scale.
   const [transformMode, setTransformMode] = useState<'translate' | 'rotate' | 'scale'>('translate');
@@ -1002,7 +1005,8 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
     ui.clearError();
     ui.setEditorMode('view');
     ui.setViewportLayout('single');
-    setShowWeightPreview(false);
+    setShowModelWeightPreview(false);
+    setShowSkinWeightPreview(true);
     setTransformMode('translate');
     setShowBoneLabels(false);
     ui.setPerspectiveEnabled(true);
@@ -1932,8 +1936,9 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
   }, [playbackRef]);
 
   const toggleWeightPreview = useCallback(() => {
-    setShowWeightPreview(v => !v);
-  }, []);
+    if (ui.editorMode === 'skin') setShowSkinWeightPreview(value => !value);
+    else setShowModelWeightPreview(value => !value);
+  }, [ui.editorMode]);
 
   const setTransformModeHandler = useCallback((mode: 'translate' | 'rotate' | 'scale') => {
     if (sourceFormat === 'smf' && mode === 'scale') {
@@ -3201,19 +3206,20 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
     statusLabel: string,
   ) => {
     if (!model.root) return 0;
+    const meshById = new Map(collectSkinnedMeshes(model.root).map((mesh) => [mesh.uuid, mesh]));
     const after = before.flatMap((snapshot) => {
-      const mesh = collectSkinnedMeshById(model.root, snapshot.meshId);
+      const mesh = meshById.get(snapshot.meshId);
       const nextSnapshot = mesh ? captureSkinVertexSnapshot(mesh, snapshot.vertexIndex) : null;
       return nextSnapshot ? [nextSnapshot] : [];
     });
     const afterByKey = indexSkinVertexSnapshots(after);
 
-    let nextState = skinEditStateRef.current;
+    const edits = new Map<string, Set<number>>();
     let changed = 0;
     for (const snapshot of before) {
       const nextSnapshot = afterByKey.get(getSkinVertexSnapshotKey(snapshot.meshId, snapshot.vertexIndex));
       if (nextSnapshot && !sameVertexSkinWeights(snapshot.vertex, nextSnapshot.vertex, 1e-5)) {
-        nextState = markSkinEdit(nextState, snapshot.meshId, snapshot.vertexIndex);
+        recordSkinEditVertex(edits, snapshot.meshId, snapshot.vertexIndex);
         changed += 1;
       }
     }
@@ -3223,6 +3229,7 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
       return 0;
     }
 
+    const nextState = markSkinEdits(skinEditStateRef.current, edits);
     commitSkinEditState(nextState);
     const entry: SkinEditHistoryEntry = {
       beforeState: cloneSkinEditState(beforeState),
@@ -3415,7 +3422,7 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
 
     let changed = 0;
     let touched = 0;
-    let nextState = source;
+    const edits = new Map<string, Set<number>>();
     let implicitStroke = false;
     if (!activeSkinStrokeRef.current) {
       beginSkinPaintStroke();
@@ -3424,12 +3431,11 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
     unique.forEach(({ mesh, index, amount }, key) => {
       const meshObj = meshById.get(mesh);
       if (!meshObj) return;
-      const snapshotKey = `${mesh}:${index}`;
       const activeStroke = activeSkinStrokeRef.current;
-      if (activeStroke && !activeStroke.beforeSnapshots.has(snapshotKey)) {
+      if (activeStroke && !activeStroke.beforeSnapshots.has(key)) {
         const snapshot = captureSkinVertexSnapshot(meshObj, index);
         if (snapshot) {
-          activeStroke.beforeSnapshots.set(snapshotKey, snapshot);
+          activeStroke.beforeSnapshots.set(key, snapshot);
         }
       }
       const smoothCurrent = smoothCurrentByKey.get(key);
@@ -3466,13 +3472,13 @@ export function useLoadModel(options: UseLoadModelOptions = {}) {
       }
       touched += 1;
       if (result.changed) {
-        nextState = markSkinEdit(nextState, mesh, index);
+        recordSkinEditVertex(edits, mesh, index);
         changed += 1;
       }
     });
 
     if (touched > 0) {
-      commitSkinEditState(nextState);
+      if (changed > 0) commitSkinEditState(markSkinEdits(source, edits));
       const modeLabel = mode === 'auto'
         ? `auto ${SKIN_AUTO_WEIGHT_ALGORITHM_LABELS[skinAutoWeightAlgorithm]}`
         : mode;

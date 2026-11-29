@@ -18,7 +18,8 @@ import {
   isSkinAutoWeightAlgorithm,
   hasDirtySkinEdits,
   makeSkinEditState,
-  markSkinEdit,
+  markSkinEdits,
+  recordSkinEditVertex,
   normalizeSkinnedMeshWeights,
   normalizeVertexSkinWeights,
   readVertexSkinWeights,
@@ -489,7 +490,7 @@ describe('skinWeights', () => {
     assert.equal(hasDirtySkinEdits(clean), false);
     assert.equal(getDirtySkinExportBlockReason(clean), null);
 
-    const dirty = markSkinEdit(clean, 'mesh-1', 4);
+    const dirty = markSkinEdits(clean, new Map([['mesh-1', new Set([4])]]));
     assert.equal(hasDirtySkinEdits(dirty), true);
     assert.equal(clean.dirtyMeshIds.size, 0);
     assert.equal(dirty.dirtyMeshIds.has('mesh-1'), true);
@@ -498,7 +499,7 @@ describe('skinWeights', () => {
   });
 
   it('clones skin edit state without sharing mutable sets', () => {
-    const dirty = markSkinEdit(makeSkinEditState('Bone', 'glb'), 'mesh-1', 4);
+    const dirty = markSkinEdits(makeSkinEditState('Bone', 'glb'), new Map([['mesh-1', new Set([4])]]));
     const clone = cloneSkinEditState(dirty);
 
     clone.dirtyMeshIds.add('mesh-2');
@@ -508,6 +509,26 @@ describe('skinWeights', () => {
     assert.equal(dirty.editedVertices.get('mesh-1')?.has(5), false);
     assert.equal(clone.selectedBoneName, 'Bone');
     assert.equal(clone.sourceFormat, 'glb');
+  });
+
+  it('merges one dab across meshes without mutating the prior or input sets', () => {
+    const prior = markSkinEdits(makeSkinEditState('Bone', 'glb'), new Map([
+      ['front', new Set([1])],
+      ['untouched', new Set([2])],
+    ]));
+    const dab = new Map<string, Set<number>>();
+    recordSkinEditVertex(dab, 'front', 1);
+    recordSkinEditVertex(dab, 'front', 3);
+    recordSkinEditVertex(dab, 'back', 5);
+
+    const next = markSkinEdits(prior, dab);
+    recordSkinEditVertex(dab, 'back', 6);
+
+    assert.deepEqual(prior.editedVertices.get('front'), new Set([1]));
+    assert.deepEqual(next.editedVertices.get('front'), new Set([1, 3]));
+    assert.deepEqual(next.editedVertices.get('back'), new Set([5]));
+    assert.deepEqual(next.dirtyMeshIds, new Set(['front', 'untouched', 'back']));
+    assert.equal(next.editedVertices.get('untouched'), prior.editedVertices.get('untouched'));
   });
 
   it('captures and restores touched vertex skin snapshots', () => {
@@ -542,7 +563,7 @@ describe('skinWeights', () => {
     };
     const makeEntry = (marker: number) => ({
       beforeState: makeSkinEditState('Bone', 'glb'),
-      afterState: markSkinEdit(makeSkinEditState('Bone', 'glb'), 'mesh-1', marker),
+      afterState: markSkinEdits(makeSkinEditState('Bone', 'glb'), new Map([['mesh-1', new Set([marker])]])),
       before: [snapshot],
       after: [{ ...snapshot, vertexIndex: marker }],
     });

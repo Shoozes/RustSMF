@@ -1,156 +1,94 @@
 import * as THREE from 'three';
+import { getSkinAttributes } from './skinWeights';
 import { isThreeSkinnedMesh } from './threeTypeGuards';
-import { getSkinAttributes, readVertexSkinWeights } from './skinWeights';
 
-type ColorAttribute = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+type PreviewMesh = {
+  mesh: THREE.SkinnedMesh;
+  boneIndex: number;
+  materials: Map<THREE.Material, THREE.MeshBasicMaterial>;
+};
 
-const WEIGHT_PREVIEW_BACKUP_KEY = '_weightPreviewBackup';
-
-interface WeightPreviewBackup {
-  colorAttribute: ColorAttribute | null;
-  materialVertexColors: boolean[];
+function createPreviewMaterial(boneIndex: number): THREE.MeshBasicMaterial {
+  const material = new THREE.MeshBasicMaterial({ toneMapped: false });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.previewBoneIndex = { value: boneIndex };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        uniform float previewBoneIndex;
+        varying float vPreviewWeight;
+      `)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec4 selected = vec4(equal(skinIndex, vec4(previewBoneIndex)));
+        vPreviewWeight = clamp(dot(selected, skinWeight), 0.0, 1.0);
+      `);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying float vPreviewWeight;
+      `)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 cold = vec3(0.02, 0.035, 0.07) + diffuseColor.rgb * 0.08;
+        vec3 amber = vec3(1.0, 0.47, 0.024);
+        vec3 hot = vec3(1.0, 0.018, 0.012);
+        diffuseColor.rgb = vPreviewWeight < 0.5
+          ? mix(cold, amber, 2.0 * vPreviewWeight)
+          : mix(amber, hot, 2.0 * vPreviewWeight - 1.0);
+      `);
+  };
+  return material;
 }
 
-function isColorAttribute(value: unknown): value is ColorAttribute {
-  return value instanceof THREE.BufferAttribute || value instanceof THREE.InterleavedBufferAttribute;
-}
-
-function getColorAttribute(geometry: THREE.BufferGeometry): ColorAttribute | null {
-  const value = geometry.getAttribute('color');
-  return isColorAttribute(value) ? value : null;
-}
-
-function getStoredBackup(mesh: THREE.SkinnedMesh): WeightPreviewBackup | undefined {
-  const value = Reflect.get(mesh.userData, WEIGHT_PREVIEW_BACKUP_KEY);
-  if (!value || typeof value !== 'object') {
-    return undefined;
+function previewMaterialFor(entry: PreviewMesh, source: THREE.Material): THREE.MeshBasicMaterial {
+  let material = entry.materials.get(source);
+  if (!material) {
+    material = createPreviewMaterial(entry.boneIndex);
+    entry.materials.set(source, material);
   }
-
-  const colorAttribute = Reflect.get(value, 'colorAttribute');
-  const materialVertexColors = Reflect.get(value, 'materialVertexColors');
-  if (!Array.isArray(materialVertexColors) || materialVertexColors.some((enabled) => typeof enabled !== 'boolean')) {
-    return undefined;
+  const map = 'map' in source && source.map instanceof THREE.Texture ? source.map : null;
+  const alphaMap = 'alphaMap' in source && source.alphaMap instanceof THREE.Texture ? source.alphaMap : null;
+  if (material.map !== map || material.alphaMap !== alphaMap || material.side !== source.side) {
+    material.map = map;
+    material.alphaMap = alphaMap;
+    material.side = source.side;
+    material.needsUpdate = true;
   }
+  material.alphaTest = source.alphaTest;
+  material.opacity = source.opacity;
+  material.transparent = source.transparent;
+  material.depthTest = source.depthTest;
+  material.depthWrite = source.depthWrite;
+  material.visible = source.visible;
+  return material;
+}
+
+export function createWeightPreview(root: THREE.Object3D, selectedBoneName: string) {
+  const entries: PreviewMesh[] = [];
+  root.traverse((object) => {
+    if (!isThreeSkinnedMesh(object) || !object.skeleton || !getSkinAttributes(object.geometry)) return;
+    const boneIndex = object.skeleton.bones.findIndex((bone) => bone.name === selectedBoneName);
+    entries.push({ mesh: object, boneIndex, materials: new Map() });
+  });
 
   return {
-    colorAttribute: isColorAttribute(colorAttribute) ? colorAttribute : null,
-    materialVertexColors,
+    render(renderScene: () => void): void {
+      // Export and history see the source materials, including after a failed draw.
+      const assignments = entries.map(({ mesh }) => mesh.material);
+      try {
+        entries.forEach((entry, index) => {
+          const source = assignments[index];
+          entry.mesh.material = Array.isArray(source)
+            ? source.map((material) => previewMaterialFor(entry, material))
+            : previewMaterialFor(entry, source);
+        });
+        renderScene();
+      } finally {
+        entries.forEach(({ mesh }, index) => { mesh.material = assignments[index]; });
+      }
+    },
+    dispose(): void {
+      for (const entry of entries) {
+        entry.materials.forEach((material) => material.dispose());
+        entry.materials.clear();
+      }
+    },
   };
-}
-
-function setMaterialVertexColors(material: THREE.Material, enabled: boolean): void {
-  Reflect.set(material, 'vertexColors', enabled);
-}
-
-function getSkinnedMeshes(root: THREE.Object3D): THREE.SkinnedMesh[] {
-  const meshes: THREE.SkinnedMesh[] = [];
-  root.traverse((child) => {
-    if (isThreeSkinnedMesh(child)) meshes.push(child);
-  });
-  return meshes;
-}
-
-function getMaterials(mesh: THREE.SkinnedMesh): THREE.Material[] {
-  return (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).filter(
-    (material): material is THREE.Material => Boolean(material),
-  );
-}
-
-function restoreMeshColorState(mesh: THREE.SkinnedMesh, geometry: THREE.BufferGeometry): void {
-  const backup = getStoredBackup(mesh);
-  if (!backup) {
-    return;
-  }
-
-  if (backup.colorAttribute) {
-    geometry.setAttribute('color', backup.colorAttribute);
-  } else {
-    geometry.deleteAttribute('color');
-  }
-
-  getMaterials(mesh).forEach((material, index) => {
-    setMaterialVertexColors(material, backup.materialVertexColors[index] ?? false);
-    material.needsUpdate = true;
-  });
-  delete mesh.userData[WEIGHT_PREVIEW_BACKUP_KEY];
-}
-
-/**
- * Weight preview helpers (extracted from ThreeViewport for modularity).
- * Non-destructive: snapshots original color/material state on first apply and restores on disable.
- * Used for selected bone skin influence viz (blue=0 -> red=full).
- * Called from viewport effect only; no public API change to ThreeViewport.
- */
-
-export function restoreWeightPreview(attachedModel: THREE.Object3D | null): void {
-  if (!attachedModel) {
-    return;
-  }
-
-  const meshes = getSkinnedMeshes(attachedModel);
-  meshes.forEach((mesh) => {
-    restoreMeshColorState(mesh, mesh.geometry);
-  });
-}
-
-export function applyWeightPreviewForBone(
-  attachedModel: THREE.Object3D | null,
-  selectedBoneName: string,
-  skeleton: THREE.Skeleton | undefined
-): void {
-  if (!selectedBoneName || !skeleton) {
-    restoreWeightPreview(attachedModel);
-    return;
-  }
-
-  const boneIndex = skeleton.bones.findIndex((bone) => bone.name === selectedBoneName);
-  if (boneIndex < 0) {
-    restoreWeightPreview(attachedModel);
-    return;
-  }
-
-  if (!attachedModel) {
-    return;
-  }
-
-  const meshes = getSkinnedMeshes(attachedModel);
-  meshes.forEach((mesh) => {
-    const geometry = mesh.geometry;
-    const positionAttr = geometry.getAttribute('position');
-    if (!positionAttr) {
-      return;
-    }
-
-    const skinAttributes = getSkinAttributes(geometry);
-    if (!skinAttributes) {
-      return;
-    }
-
-    if (!getStoredBackup(mesh)) {
-      Reflect.set(mesh.userData, WEIGHT_PREVIEW_BACKUP_KEY, {
-        colorAttribute: getColorAttribute(geometry),
-        materialVertexColors: getMaterials(mesh).map((material) => material.vertexColors),
-      } satisfies WeightPreviewBackup);
-    }
-
-    const colors = new Float32Array(positionAttr.count * 3);
-    for (let vertexIndex = 0; vertexIndex < positionAttr.count; vertexIndex++) {
-      const weights = readVertexSkinWeights(skinAttributes, vertexIndex);
-      const w = weights
-        ? weights.weights.reduce((maxWeight, weight, slot) => (
-          weights.indices[slot] === boneIndex ? Math.max(maxWeight, weight) : maxWeight
-        ), 0)
-        : 0;
-      colors[vertexIndex * 3 + 0] = w;
-      colors[vertexIndex * 3 + 1] = 0;
-      colors[vertexIndex * 3 + 2] = 1 - w;
-    }
-
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    getMaterials(mesh).forEach((material) => {
-      setMaterialVertexColors(material, true);
-      material.needsUpdate = true;
-    });
-  });
 }
