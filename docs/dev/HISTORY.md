@@ -1,5 +1,24 @@
 # RustSMF History
 
+<a id="verification-cleanup-20261211"></a>
+## 2026-12-11 - Verification export and caches removed
+
+After publication of `eff293e`, we removed the temporary `staged-source`
+export and the three caches in `qa-err6gpl` (`node-compile-cache`,
+`playwright-transform-cache` and `tsx-jc816`). All four directories were
+verified absent. They contained 3,627 files totaling 51,647,146 logical bytes.
+
+The export matched 1,453 published files and five generated WASM files.
+All 26 retained hashes matched after cleanup. The rollback plan, backups,
+project dependencies and verification receipts remain available. The
+RustSMF run `publish-gknome-exports-20261211-f088d28-d68b1bf` records the
+checks in `temporary-cleanup-20261211.json`.
+
+[Sable evidence recovery](TODO.md) remains conditional on reusing the
+November 8 observation for a release.
+
+<!-- AI-edited: 2026-12-11T20:20:22-05:00 | agent=Codex/root | task=docs | change=record verified export and cache removal -->
+
 <a id="export-staging-20261211"></a>
 ## 2026-12-11 - Windows export and cleanup review
 
@@ -24,6 +43,61 @@ regressions. See `export-cleanup-20261211-f088d28-8661dab` under the RustSMF
 evidence runs. The CLI proof is independent of Windows installer acceptance.
 
 <!-- AI-edited: 2026-12-11T20:01:58-05:00 | agent=Codex/root | task=closeout | change=record verified export regressions and original test coverage -->
+
+<a id="queue-recheck-20261211"></a>
+## 2026-12-11 - Work queue and retained evidence
+
+The [November visual review](#installed-attended-observation-20261108) and
+[three-clip Sable change](#sable-removal-review-20261108) retain their original
+build and fixture identities. The attended archive could not be located at
+either standard evidence root. The November 29 installer still matches
+the digest in [live weight paint](#live-weight-paint-20261129).
+The [P7C coupled motion](#p7c-coupled-body-height-20261029) and
+[imported idle](#private-idle-root-body-20261026) records preserve the
+producer limits. Further receiving belongs to GaimEngine.
+
+Earlier queue records reported the following outcomes.
+
+- In the ordinary GLB pilot, Blender 5.2.1 reimported the Model export
+  during autoplay. The 65-joint hierarchy, rest pose, inverse binds,
+  geometry, appearance and eight clip timings matched. Over 180 samples of
+  SuppliedIdle and Mixamo.Walk, measured vertex and root deltas were zero.
+  The [morph-default follow-up](#glb-morph-defaults-20261117) has its own proof.
+- [Classic deployment 44191668484](https://github.com/Shoozes/RustSMF/actions/runs/44191668484)
+  deployed `9c9f7d0133c01f807a33b1f8f9fd8da1d05a5209` with five hosted
+  Chromium checks covering project, GLB, toolbar, theme, Help and WASM behavior.
+  [Mobile deployment 44381829510](https://github.com/Shoozes/RustSMF/actions/runs/44381829510)
+  deployed `678975dfcd845eef5d7b70540ffcd916a6cee83c` with ten checks
+  including pinned scenes and panel scrolling in both themes.
+- The October debug cache and November 2 verification clone were recorded
+  absent. The nine-path review covered three debug trees, two snapshots and
+  four passing logs. Its old record was `runtime-data/storage-retirement-review-20261116/`.
+  See the [storage record](#storage-workflow-20261115) for the three compressed
+  files, their identity checks and the 10,456,200-byte saving.
+
+The Pages task recorded a 33,100,196-byte copy under
+`runtime-data/web-edition-mobile-gestures-publish-20261118/candidate/`.
+The earlier check recorded this status before the December 11 recheck.
+
+> A subsequent user-authorized removal attempt for this exact directory was
+> rejected by automatic policy review before execution. The directory, publish
+> allowlist, and hosted receipts are still present. The Pages cleanup remains
+> open until the maintainer can remove this directory through a permitted route.
+
+On December 11 that candidate was absent. The P7C records candidate and
+ZIP under `runtime-data/p7c-records-publish-20261025/`, the pelvis-layer
+candidate, the [native-profile caches](INSTALLED_TEST_SESSION.md#owned-closeout-resources)
+and the [hip-Y run root](#p7c-hip-y-loop-endpoint-20261028) were also absent
+at their recorded locations. No removal was attempted in this review.
+Absence establishes neither a cleanup method nor the safety of sibling
+receipts. Historical size estimates for HipEndpoint, RootBody and Coupled
+builds are not a current inventory.
+
+Automatic review initially blocked recursive removal of the three caches
+under `qa-err6gpl`. The [verified cleanup](#verification-cleanup-20261211)
+later closed that item.
+
+<!-- AI-edited: 2026-12-11T19:51:44-05:00 | agent=Codex/root | task=review | change=bind export cleanup and archive queue evidence -->
 
 <a id="live-weight-paint-20261129"></a>
 ## 2026-11-29 - Live skin weights and large-brush timing
