@@ -1,5 +1,20 @@
 # RustSMF History
 
+<a id="sable-export-cleanup-20261211"></a>
+## 2026-12-11 - Sable verification export moved to the Recycle Bin
+
+After publishing `8f426df`, we verified the 1,453 source files and five
+generated WASM files in the temporary `staged-source` export. We moved the
+32,945,081-byte folder to the Windows Recycle Bin and confirmed it was absent
+from the [Sable run](#installed-sable-20261211). The folder remained recoverable.
+
+All 301 other files kept their paths, sizes and timestamps. All 95 entries
+in the evidence ZIP passed checksum verification. The independent Sable
+check passed again with four clips and 635,925 skinned vertex samples.
+The run records the cleanup in `publication-f8ab9a/temporary-cleanup-20261211.json`.
+
+<!-- AI-edited: 2026-12-11T21:21:24-05:00 | agent=Codex/root | task=docs | change=record recoverable Sable export cleanup and evidence verification -->
+
 <a id="installed-sable-20261211"></a>
 ## 2026-12-11 - Installed Sable verification and themed scrollbars
 
