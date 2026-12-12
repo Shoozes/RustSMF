@@ -1,5 +1,35 @@
 # RustSMF History
 
+<a id="installed-sable-20261211"></a>
+## 2026-12-11 - Installed Sable verification and themed scrollbars
+
+We ran the [installed Sable workflow](INSTALLED_TEST_SESSION.md#installed-sable-transfer-and-animal-assistance)
+on RustSMF 0.2.1 built from `274f802` with the scrollbar changes.
+The installer SHA-256 is
+`53c8517804e7701a367220a9f8268d24ce0bc431353eda70aec59458899c6a4c`.
+The installed executable matched the NSIS payload at
+`bcc686b5489c3401768a529d9ca84639506ed52adf4be3c01dab7c7ca7a539bb`.
+The November 8 attended observation remains a separate historical result.
+
+We reviewed 24 mappings and corrected the front leg through Profile JSON.
+The preview GLB matched the baseline byte for byte. After applying the
+transfer, we paused at 0.50 seconds and saved. The project reopened at that
+time with all four clips. Five ambiguous tail bones stayed unresolved.
+The GLBs exported after Apply, reopen and Discard matched byte for byte.
+The [independent verifier](../../scripts/installed-sable-proof.mjs) checked
+635,925 skinned vertex samples at 61 times. The file dialogs stayed on the
+isolated desktop. All test processes exited and default recovery was unchanged.
+
+Local run `sable-installed-20261211-274f802-029826` retains the native receipt,
+five GLBs, saved project, mappings, screenshots and a five-second MP4 of Walk
+at 1× in the installed WebView. Its capture adapter kept the editor at the
+same time for all three exports after Apply.
+
+Modern and Original use themed tracks and rounded thumbs. A Sable browser
+test exercises scrolling in both directions and the forced-colors override.
+
+<!-- AI-edited: 2026-12-11T21:05:46-05:00 | agent=Codex/root | task=docs | change=link Sable verification and identify local evidence -->
+
 <a id="verification-cleanup-20261211"></a>
 ## 2026-12-11 - Verification export and caches removed
 

@@ -4,6 +4,12 @@ Last reviewed: 2026-12-11
 
 ## Continuation checkpoint
 
+Modern and Original use inset tracks and rounded scrollbar thumbs in the
+editor, including nested clip and transfer panels. Hover and drag use the
+theme accent. Windows forced colors keep the system scrollbars.
+The [December 11 installed Sable run](HISTORY.md#installed-sable-20261211)
+captures Walk and verifies transfer, save, reopen and discard on this build.
+
 The game-ready and skeletal CLIs share export staging and pointer handling.
 On Windows they retry a busy folder rename for up to six waits totalling
 630 ms. Cancellation, a competing destination or a failed path check stops
@@ -60,11 +66,10 @@ installed payload. All nine retained snapshots matched their manifest. This
 package does not renew the earlier Sable
 workflows. The later attended observation passed on this executable with the
 three-clip Sable fixture; it does not renew the full historical installed matrix.
-The earlier isolated capture failures remain historical and the quiet isolated
-capture route is still unqualified. One
-focused HTML dropdown route is qualified for `FrontUpper_L → ForeUpper_L`;
-broader mapping coverage is not claimed. The Profile JSON correction route is
-also observed. [Record and limits](INSTALLED_TEST_SESSION.md#export-cleanup-recheck-candidate-2026-11-02).
+The December recording captures the editor WebView only. Isolated desktop
+compositor capture remains unverified. Earlier testing covered the HTML
+dropdown for `FrontUpper_L → ForeUpper_L` and the Profile JSON correction
+route. [Record and limits](INSTALLED_TEST_SESSION.md#export-cleanup-recheck-candidate-2026-11-02).
 Both apps and proofs remain separate; the public preview is unchanged.
 
 The optional skeletal producer now has an explicit v4 job for a single
@@ -514,4 +519,4 @@ limits without partial output. [TRANSITION_BAKE.md](TRANSITION_BAKE.md) owns the
 input contract, bounds, vendoring requirements, and native/browser WASM proof.
 
 ---
-AI-edited: 2026-12-11T20:01:58-05:00 | agent=Codex/root | task=docs | change=map shared export staging and package evidence
+AI-edited: 2026-12-11T21:05:46-05:00 | agent=Codex/root | task=docs | change=clarify Sable recording and mapping coverage

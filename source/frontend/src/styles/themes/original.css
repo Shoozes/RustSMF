@@ -286,8 +286,6 @@
   background: #414141;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-color: #696969 #363636;
-  scrollbar-width: thin;
 }
 
 .app-shell[data-theme="original"] .viewport-container {
@@ -310,8 +308,6 @@
   font-size: 10px;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-color: #696969 #363636;
-  scrollbar-width: thin;
 }
 
 .app-shell[data-theme="original"] .inspector-stack .inspector {

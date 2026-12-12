@@ -1335,7 +1335,7 @@
       ]
     },
     "feature__original_sable_asset": {
-      "description": "Sable asset contract, presentation and independent dense skin/motion guards.",
+      "description": "Sable asset contract, presentation, clip scrolling in both themes, forced colors and independent skin and motion checks.",
       "max_kb": 48,
       "paths": [
         "examples/README.md",

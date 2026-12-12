@@ -63,6 +63,39 @@ test('original Sable pack opens normally and all three clips play visible geomet
   errors();
 });
 
+test('Sable clip tools scroll in both themes and respect Windows forced colors', async ({ page }) => {
+  const errors = watchJourneyErrors(page);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/');
+  await page.getByTestId('model-file-input').setInputFiles(BLACK_CAT_PATH);
+  await expect(page.getByTestId('status-text')).toHaveText('Loaded: sable.glb', { timeout: 15000 });
+  await selectWorkspace(page, 'animate');
+  await expect(await workspaceControl(page, 'clip-item-0')).toBeVisible();
+
+  for (const theme of ['modern', 'original']) {
+    if (theme === 'original') {
+      await page.getByTestId('modern-more-menu-button').click();
+      await page.getByTestId('theme-select').selectOption('original');
+      await page.setViewportSize({ width: 1280, height: 420 });
+    }
+    const tools = theme === 'modern' ? page.locator('.workspace-task-content') : page.getByTestId('animate-workspace-panel');
+    await expect(tools).toBeVisible();
+    const track = () => tools.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar-track').backgroundColor);
+    const inset = theme === 'modern' ? 'rgb(16, 17, 17)' : 'rgb(36, 36, 36)';
+    expect(await track()).toBe(inset);
+    expect(await tools.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+    await tools.hover();
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => tools.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await page.mouse.wheel(0, -500);
+    await expect.poll(() => tools.evaluate(el => el.scrollTop)).toBe(0);
+    await page.emulateMedia({ forcedColors: 'active' });
+    expect(await track()).not.toBe(inset);
+    await page.emulateMedia({ forcedColors: 'none' });
+  }
+  errors();
+});
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test.describe(`Sable presentation ${viewport.width}`, () => {
     test.use({ viewport });
