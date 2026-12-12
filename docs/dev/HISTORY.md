@@ -1,5 +1,31 @@
 # RustSMF History
 
+<a id="live-sable-20261211"></a>
+## 2026-12-11 - Themed scrollbars and Sable playback on GitHub Pages
+
+The [Pages deployment](https://github.com/Shoozes/RustSMF/actions/runs/48919377801)
+published `dc53d0a` with the themed scrollbars. The live stylesheet matched
+the local build byte for byte. All 11 [web tests](WEB_EDITION.md) passed
+locally and again on the live demo.
+
+In desktop Chromium, we opened [Sable](../../examples/black-cat/README.md) in
+[Modern](https://shoozes.github.io/RustSMF/) and
+[Classic](https://shoozes.github.io/RustSMF/?theme=classic). Idle, Run and
+Walk visibly animated in both themes. Pausing held each pose and scrubbing
+to the midpoint changed it.
+
+The rounded scrollbar thumbs moved as we scrolled the panels down and back
+to the top. Modern scrolled 153 pixels and Classic scrolled 924 pixels,
+one pixel short of its 925-pixel limit. Playback continued and the viewport
+stayed in place. Both themes respected forced colors. Neither run logged
+browser errors.
+
+Local run `web-sable-20261211-dc53d0a-738ddc` retains the test logs,
+screenshots, MP4 recordings and per-theme results. The browser checks are
+separate from the [November 8 installed observation](#installed-attended-observation-20261108).
+
+<!-- AI-edited: 2026-12-11T21:37:52-05:00 | agent=Codex/root | task=docs | change=record Pages deployment and live Sable checks in both themes -->
+
 <a id="sable-export-cleanup-20261211"></a>
 ## 2026-12-11 - Sable verification export moved to the Recycle Bin
 
