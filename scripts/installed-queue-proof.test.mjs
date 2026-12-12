@@ -14,5 +14,19 @@ test('WebView isolation or sentinel-only protection cannot qualify native data i
  const r=base();refuses(t,r,/Canonical native recovery guard required/);
  const s=base();s.protectedRecovery={kind:'test-sentinel',unchanged:true};refuses(t,s,/Canonical native recovery guard required/);
  const changed=base();changed.protectedRecovery={kind:'canonical-known-folder',unchanged:false};refuses(t,changed,/Default native recovery must remain unchanged/);
- const missing=base();missing.protectedRecovery={kind:'canonical-known-folder',unchanged:true,before:{},after:{}};refuses(t,missing,/Native profile attestation required/);
+ const missing=base();missing.inputDesktopSamples=1;
+ missing.protectedRecovery={kind:'canonical-known-folder',unchanged:true,error:null,before:{exists:false,files:[]},after:{exists:false,files:[]}};
+ refuses(t,missing,/Native profile attestation required/);
+});
+test('queue proof rejects a success flag without recovery snapshots or process evidence',t=>{
+ const r=base();
+ r.inputDesktopSamples=1;
+ r.protectedRecovery={kind:'canonical-known-folder',unchanged:true,error:null};
+ refuses(t,r,/recovery snapshot/i);
+ r.protectedRecovery.before=r.protectedRecovery.after={exists:true,files:[]};
+ r.nativeProfile={schema:'rustsmf.profile-session.v1'};
+ refuses(t,r,/process id/i);
+ r.probe.pid=r.nativeProfile.pid=42;
+ r.inputDesktopSamples=0;
+ refuses(t,r,/desktop samples/i);
 });

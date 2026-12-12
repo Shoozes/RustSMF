@@ -8,9 +8,9 @@ Start here for RustSMF examples and editable sample sources.
 | Signal Robot | [rustsmf-demo.glb](rustsmf-demo.glb) | [Preview demo generator](../source/frontend/scripts/generate-preview-demo.ts) |
 
 Test fixtures are indexed in [fixture provenance](../source/frontend/tests/fixtures/PROVENANCE.md).
-Keep personal `.rsproj` files in your own project folder. Generated build and
-evidence locations and cleanup candidates are tracked in the
-[developer TODO](../docs/dev/TODO.md#housekeeping-exceptions--named-scratch-and-owned-build-cache-remain-blocked).
+Keep personal `.rsproj` files in your own project folder. See the
+[evidence and cleanup guide](../docs/dev/README.md#samples-evidence-and-cleanup)
+before removing generated files.
 
 ## Sable black cat
 
@@ -42,8 +42,4 @@ The generator uses the pinned Three.js exporter.
 
 </details>
 
-<!--
-AI-edited: 2026-10-16T16:31:34.044Z | agent=Codex/root | task=concise-user-copy | change=shortened instructions and kept metadata out of rendered guidance
--->
-
-<!-- AI-edited: 2026-11-15 | agent=Codex/root | task=sample-storage-cleanup | change=index sample sources and storage ownership -->
+<!-- AI-edited: 2026-12-11T21:46:21-05:00 | agent=Codex/root | task=docs | change=point cleanup guidance to its current owner -->

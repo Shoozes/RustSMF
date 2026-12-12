@@ -8,7 +8,9 @@ Modern and Original use inset tracks and rounded scrollbar thumbs in the
 editor, including nested clip and transfer panels. Hover and drag use the
 theme accent. Windows forced colors keep the system scrollbars.
 The [December 11 installed Sable run](HISTORY.md#installed-sable-20261211)
-captures Walk and verifies transfer, save, reopen and discard on this build.
+captures Walk and verifies transfer, save, reopen and discard. The
+[live demo](HISTORY.md#live-sable-20261211) passed playback and scrolling
+checks in Modern and Classic on desktop Chromium.
 
 The game-ready and skeletal CLIs share export staging and pointer handling.
 On Windows they retry a busy folder rename for up to six waits totalling
@@ -17,11 +19,10 @@ the retry. If cleanup is blocked, the error includes the original failure
 and the affected path. See [export checks](HISTORY.md#export-staging-20261211)
 and the `workflow__export_publication` route.
 
-See [TODO](TODO.md) for remaining housekeeping.
 Keep [the November 29 weight-paint installer](HISTORY.md#live-weight-paint-20261129)
 separate from the November 2 installed queue checks and the public preview.
-The [attended observation](HISTORY.md#installed-attended-observation-20261108)
-remains a historical result. Its original run was unavailable at recheck.
+The [partial November 8 recovery](HISTORY.md#sable-partial-recovery-20261211)
+leaves one [conditional task](TODO.md) before release reuse of that observation.
 Run `pwsh -NoProfile -File .\run.ps1 -Task context` for integrity and route checks.
 
 ## Standalone product boundary
@@ -48,7 +49,7 @@ require PID/path attestation and unchanged default recovery after owned cleanup.
 Earlier model tests isolated only WebView and touched shared native recovery;
 the runbook preserves the incident and the unknown pre-test state. The new proof
 preserves recovery from discovery onward; it does not claim restoration.
-Installed Sable retarget/animal assistance now passes on that same installer:
+The November 1 Sable transfer on that installer used the older four-clip asset:
 24 mappings, explicit profile correction, paused preview isolation, Apply,
 project Save/reopen and five unresolved ambiguous tail bones. Independent
 inspection preserves four original clips and the new transferred clip, with
@@ -112,9 +113,9 @@ acceptance. HISTORY and the reliability receipt own candidate-specific results.
 Sable is the original 24-joint cat with Idle/Walk/Run and a packed 1K atlas.
 The unsuitable Sit animation was removed from the GLB, Blender source and
 recipe on 2026-11-08. The README preview now contains only those three clips.
-Earlier installed Sable receipts retain their original four-clip asset epoch;
-the new attended observation separately qualifies the three-clip fixture on
-the retained executable. It does not replace the historical matrix. The revised
+The November 1 installed run used four original clips. The November 8
+attended observation and December 11 installed check each used the three-clip
+fixture on their respective builds. The revised
 three-clip recipe also rebuilt successfully in Blender 5.2.1; independent
 geometry, skin, texture, dense motion and loop checks passed against the sample.
 Dense loop/floor, project/recovery/export and alternate-output rebuild guards
@@ -519,4 +520,4 @@ limits without partial output. [TRANSITION_BAKE.md](TRANSITION_BAKE.md) owns the
 input contract, bounds, vendoring requirements, and native/browser WASM proof.
 
 ---
-AI-edited: 2026-12-11T21:05:46-05:00 | agent=Codex/root | task=docs | change=clarify Sable recording and mapping coverage
+AI-edited: 2026-12-11T21:46:36-05:00 | agent=Codex/root | task=docs | change=distinguish Sable builds and link partial recovery

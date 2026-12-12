@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertInstalledIsolation,verifyInstalledProfile} from './installed-session-proof.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -71,23 +72,10 @@ export function verifyInstalledQueue(receiptPath){
  assert.equal(r.status,'passed');assert.equal(r.scenario,'QueueWriteRetry');assert.equal(r.probe.status,'passed');assert.equal(q.status,'passed');
  for(const key of ['nativeWriteFailure','obstructionAcquired','obstructionReleased','completedOutputUnchanged','retrySucceeded','dirtyBeforeFailure','dirtyAfterFailure','pausedAtZero'])assert.equal(q[key],true,key);
  assert.match(q.failedUi,/Failed to install staged export[\s\S]*os error 32/);
- assert.equal(r.cleanup.activeJobProcesses,0);for(const key of ['jobTerminated','jobHandleClosed','workerHandleClosed','desktopClosed','inputHandleClosed'])assert.equal(r.cleanup[key],true,key);
- assert.equal(r.inputDesktopChanged,false);assert.equal(r.inputDesktopOwnedPickers,0);
- assert.equal(r.protectedRecovery?.kind,'canonical-known-folder','Canonical native recovery guard required');
- assert.equal(r.protectedRecovery.unchanged,true,'Default native recovery must remain unchanged');
- assert.deepEqual(r.protectedRecovery.after,r.protectedRecovery.before,'Protected recovery metadata');
- assert.equal(r.nativeProfile?.schema,'rustsmf.profile-session.v1','Native profile attestation required');
- assert.equal(r.nativeProfile.pid,r.probe.pid,'Profile belongs to the tested app');
- const profile=path.join(path.dirname(path.resolve(receiptPath)),'profile');
- for(const [actual,expected] of [[r.profile,profile],[r.nativeProfile.root,profile],[r.nativeProfile.nativeRecovery,path.join(profile,'native','rustsmf-recovery')],[r.nativeProfile.webview,path.join(profile,'webview')]])assert.equal(path.resolve(actual).toLowerCase(),path.resolve(expected).toLowerCase(),'Native profile ownership');
- assert.equal(r.privateRecovery?.exists,true,'Private recovery directory required');
- assert.ok(r.privateRecovery.files.some(f=>f.name==='rustsmf-autosave.rsproj'),'Actual private autosave required');
- for(const file of r.privateRecovery.files){
-  assert.ok(['rustsmf-autosave.rsproj','rustsmf-autosave.rsproj.bak1','rustsmf-autosave.rsproj.bak2'].includes(file.name),'Recovery generation ownership');
-  const full=path.join(profile,'native','rustsmf-recovery',file.name);assert.equal(hash(fs.readFileSync(full)),file.sha256,'Retained private recovery bytes');
- }
- const source=asset(r.fixture);assert.equal(source.hash,r.fixtureSha256.toLowerCase());
+ assertInstalledIsolation(r);
  const root=path.dirname(path.resolve(receiptPath));
+ verifyInstalledProfile(r,root);
+ const source=asset(r.fixture);assert.equal(source.hash,r.fixtureSha256.toLowerCase());
  for(const file of [q.outputA,q.outputB,q.failedStageCopy,q.liveExport,q.obstructionPath])assert.equal(path.dirname(path.resolve(file)),root,'Output ownership');
  assert.equal(fs.existsSync(q.obstructionPath),false,'Owned obstruction stage removed');
  const a=asset(q.outputA),b=asset(q.outputB),failed=asset(q.failedStageCopy),live=asset(q.liveExport);

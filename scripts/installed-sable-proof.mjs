@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertInstalledIsolation,verifyInstalledProfile} from './installed-session-proof.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -32,10 +33,7 @@ export function assertSableSession(r){
  assert.equal(JSON.parse(s.correctedProfileReadback).retarget.manualMap.FrontUpper_L,'ForeUpper_L');
  assert.match(s.correctionRoute,/Profile JSON/);
  assert.match(s.previewUi,/Preview time/);assert.doesNotMatch(s.previewUi,/Animation keyframe lane/);
- assert.equal(r.cleanup.activeJobProcesses,0);for(const key of ['jobTerminated','jobHandleClosed','workerHandleClosed','desktopClosed','inputHandleClosed'])assert.equal(r.cleanup[key],true,key);
- assert.equal(r.inputDesktopChanged,false);assert.equal(r.inputDesktopOwnedPickers,0);assert.ok(r.inputDesktopSamples>0);
- assert.equal(r.protectedRecovery?.kind,'canonical-known-folder');assert.equal(r.protectedRecovery.unchanged,true);assert.deepEqual(r.protectedRecovery.after,r.protectedRecovery.before);
- assert.equal(r.nativeProfile?.schema,'rustsmf.profile-session.v1');assert.equal(r.nativeProfile.pid,r.probe.pid);assert.equal(r.privateRecovery?.exists,true);assert.ok(r.privateRecovery.files.some(f=>f.name==='rustsmf-autosave.rsproj'));
+ assertInstalledIsolation(r);
  assert.ok(s.submissions.length>=11);for(const submission of s.submissions){assert.equal(submission.closed,true);assert.ok(!submission.error);}
  return s;
 }
@@ -77,8 +75,7 @@ export function verifyInstalledSable(receiptPath){
  assert.equal(inputs.schema,'rustsmf.installed-sable-inputs.v1');assert.equal(inputs.target.path,r.fixture);assert.equal(inputs.target.sha256,r.fixtureSha256.toLowerCase());
  for(const input of [inputs.target,inputs.motion,inputs.ambiguous])assert.equal(sha256(fs.readFileSync(input.path)),input.sha256);
  assert.equal(sha256(fs.readFileSync(r.executable)),r.executableSha256,'Tested installed executable remains identified');
- const profile=path.join(root,'profile');for(const [actual,expected] of [[r.profile,profile],[r.nativeProfile.root,profile],[r.nativeProfile.nativeRecovery,path.join(profile,'native','rustsmf-recovery')],[r.nativeProfile.webview,path.join(profile,'webview')]])assert.equal(path.resolve(actual).toLowerCase(),path.resolve(expected).toLowerCase());
- for(const file of r.privateRecovery.files){assert.ok(['rustsmf-autosave.rsproj','rustsmf-autosave.rsproj.bak1','rustsmf-autosave.rsproj.bak2'].includes(file.name));assert.equal(sha256(fs.readFileSync(path.join(profile,'native','rustsmf-recovery',file.name))),file.sha256);}
+ verifyInstalledProfile(r,root);
  const keys=['baseline','previewExport','suggestedMapping','correctedMapping','correctedProfile','committed','project','reopenedExport','ambiguousMapping','afterDiscard'],outputs=keys.map(key=>{const p=path.resolve(s[key]);assert.equal(path.dirname(p),root,'Output ownership');const b=fs.readFileSync(p);return {key,path:p,sha256:sha256(b),bytes:b.length};});
  assertMappingEvidence(inputs,read(s.suggestedMapping),read(s.correctedMapping),read(s.ambiguousMapping));
  assert.deepEqual(read(s.correctedProfile).retarget.manualMap,{FrontUpper_L:'ForeUpper_L'},'Explicit corrected profile saved independently of project');

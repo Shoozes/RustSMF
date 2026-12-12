@@ -1810,7 +1810,7 @@ GLB post-parse rejection now uses that adapter across returned scenes without re
 **ID:** PL-063
 **Status:** Resolved for the qualified Windows profile case; historical recovery contents remain unknown.
 **Search hooks:** WebView profile does not isolate native autosave; shared recovery rotation; native profile attestation.
-**Guard:** `scripts/installed-test-session.test.mjs`, `scripts/installed-queue-proof.test.mjs`, `source/src-tauri/src/native_profile.rs`
+**Guard:** `scripts/installed-test-session.test.mjs`, `scripts/installed-queue-proof.test.mjs`, `scripts/installed-sable-proof.test.mjs`, `source/src-tauri/src/native_profile.rs`
 
 **What:** A fresh WebView profile does not isolate native app-data writes. Loading
 or editing a model can rotate native autosave generations even during a quiet,
@@ -1826,12 +1826,13 @@ and the unresolved historical impact belong to [the runbook](INSTALLED_TEST_SESS
 recovery and WebView, with schema/path checks and an OS lifetime lock. Tests
 require matching native PID/path attestation before any model action, back up
 known default recovery generations, and require exact equality after cleanup.
-An independent verifier refuses sentinel-only protection, missing attestation or
-changed default recovery. Unsupported executables stop before UIA. Defaults and
-other apps' standalone paths remain unchanged.
+The queue and Sable verifiers reject sentinel-only protection, missing process
+IDs and incomplete recovery snapshots. Two absent snapshots compare equal,
+so the shared check validates the recorded directory and file metadata before
+comparing them. Unsupported executables stop before UIA.
 
 **Relevance check:** Current. Browser/profile flags cannot establish native data
 isolation. Inventory actual file authorities before further installed workflows;
 new preservation evidence never implies restoration of earlier unknown bytes.
 
-AI-edited: 2026-10-30 | agent=Codex/root | task=native-profile | change=record demonstrated native autosave isolation gap and tested prevention
+AI-edited: 2026-12-11T21:48:48-05:00 | agent=Codex/root | task=docs | change=cover missing recovery snapshots and process identities

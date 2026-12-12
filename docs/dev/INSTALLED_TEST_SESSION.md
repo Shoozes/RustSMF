@@ -30,10 +30,11 @@ of the existing native job/UIA/dialog helpers; the public runner stays isolated.
 Loaded, paused-preview, applied/reopened PNGs and five seconds of 1x Walk at
 30 fps passed review. Independent outputs and recovery/owned-process cleanup
 passed. Supervised recording used the matching `--window-hwnd` selector.
-[HISTORY](HISTORY.md#installed-attended-observation-20261108) owns full source,
-fixture, occlusion limits and results; the retained run is
-`installed-observation-attended-20261108`. This closes the selected criterion,
-not old matrices, quiet isolated capture or a public release.
+The [original result](HISTORY.md#installed-attended-observation-20261108)
+identifies the build, fixture and occlusion limits for
+`installed-observation-attended-20261108`. Only [part of that run](HISTORY.md#sable-partial-recovery-20261211)
+was recovered. Before release reuse, follow the [recovery task](TODO.md).
+The attended adapter used a different receipt from the isolated runner below.
 
 ## Ownership and refusal
 
@@ -101,9 +102,9 @@ skin, source/output hashes, exact A modification time, failed-stage/B byte equal
 live rename and all cleanup/refusal evidence. It permits the observed import
 primitive split and generated tangent attribute, with unchanged 1e-5 tolerance.
 Its fixture profile has one source skin; this is not general asset qualification.
-The public verify task includes the ten controls. The Windows lifecycle and
-timeout tests explicitly skip on other platforms; positive installed proof
-remains a separate required lane.
+The public verify task runs the session, queue and Sable proof tests.
+The Windows lifecycle and timeout tests skip on other platforms.
+An installed run is still required to qualify a specific build.
 
 ## Installed Sable transfer and animal assistance
 
@@ -176,9 +177,11 @@ schema and exact selected paths from `rustsmf-profile-session.json`. A binary
 without support refuses before model intake. The parent preserves the three
 known default recovery files before launch, then requires unchanged directory
 existence, hashes, lengths and exact modification ticks after job release.
-`-ProtectedRecoveryRoot` is only a regression sentinel override; independent
-installed qualification refuses its use. Actual queue acceptance also requires
-retained private autosave bytes matching its receipt.
+Both independent verifiers require complete matching snapshots, including
+when the directory was absent. They check the sampled input desktop, matching
+app and profile process IDs, job cleanup and retained private autosave bytes.
+`-ProtectedRecoveryRoot` is a regression sentinel override. Both independent
+verifiers reject receipts that use it.
 
 ## Final qualified case — 2026-10-30
 
@@ -337,4 +340,4 @@ generation is included.
 
 AI-edited: 2026-11-01 | agent=Codex/root | task=installed-sable-workflows | change=record native Sable transfer, independent motion and exact candidate limits
 
-<!-- AI-edited: 2026-11-08 | agent=Codex/root | task=installed-attended-observation | change=record completed selected visual criterion and remaining scope -->
+<!-- AI-edited: 2026-12-11T21:48:48-05:00 | agent=Codex/root | task=docs | change=distinguish attended recovery from isolated receipt checks -->

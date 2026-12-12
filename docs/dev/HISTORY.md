@@ -1,5 +1,47 @@
 # RustSMF History
 
+<a id="installed-receipt-checks-20261211"></a>
+## 2026-12-11 - Installed proof requires complete recovery records
+
+The [queue and Sable checks](INSTALLED_TEST_SESSION.md) compared two
+missing recovery snapshots or two missing process IDs as equal. The
+[shared verifier](../../scripts/installed-session-proof.mjs) now requires
+valid recovery metadata, matching process IDs and input desktop samples.
+It checks the retained private autosave lengths and hashes.
+
+Five incomplete copies of the [December receipt](#installed-sable-20261211)
+passed the old Sable session check. All five now fail. The intact receipt
+passed independent replay with four clips and 635,925 skin samples.
+We did not launch the installed app or repeat the November observation.
+
+On local `main` based on `9ebc307`, `pwsh -NoProfile -File ./run.ps1 -Task verify`
+included the Sable tests and passed all 18 installed-session and proof tests,
+760 frontend tests and 14 Rust checks. The run log and input hashes are in
+`receipt-cleanup-20261211-9ebc307-5a74fb`.
+
+<!-- AI-edited: 2026-12-11T21:51:34-05:00 | agent=Codex/root | task=docs | change=record installed receipt checks and verification -->
+
+<a id="sable-partial-recovery-20261211"></a>
+## 2026-12-11 - Partial recovery of the November 8 Sable evidence
+
+Local run `sable-recovery-20261211-274f802-ec8e970` preserves four original
+PNGs with capture metadata, the playback review sheet, three fixture GLBs
+and excerpts of the attended run's results. All 17 listed checksums passed.
+The November 2 installer and its executable matched the recorded hashes.
+The three-clip target matched `5d609d4`. Regenerating the motion and ambiguous
+fixtures reproduced both hashes. All four PNGs matched their capture records.
+
+The excerpts report zero active job processes and unchanged default recovery.
+The full native receipt, session inventory, control records, source profile,
+complete input manifest, original MP4, four exported GLBs and saved project
+remain unavailable. We could not replay the original output comparison.
+The [November 8 observation](#installed-attended-observation-20261108)
+remains historical. [Recovery](TODO.md) is required only for release reuse.
+The [December installed run](#installed-sable-20261211) and
+[live demo](#live-sable-20261211) have separate evidence.
+
+<!-- AI-edited: 2026-12-11T21:46:21-05:00 | agent=Codex/root | task=docs | change=record recovered Sable artifacts and missing originals -->
+
 <a id="live-sable-20261211"></a>
 ## 2026-12-11 - Themed scrollbars and Sable playback on GitHub Pages
 

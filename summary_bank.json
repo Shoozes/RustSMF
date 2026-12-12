@@ -1683,7 +1683,7 @@
     },
     "workflow__installed_product_tests": {
       "description": "RustSMF-owned isolated installed picker/Open/queue tests and the shared Sable driver, exact native readback, MTA/job/desktop ownership and independent GLB proof. No GenEye or consumer runtime dependency.",
-      "max_kb": 114,
+      "max_kb": 118,
       "paths": [
         "docs/dev/INSTALLED_TEST_SESSION.md",
         "scripts/installed-test-session.ps1",
@@ -1692,6 +1692,7 @@
         "scripts/installed-test-session.test.mjs",
         "scripts/installed-test-dialog.cs",
         "scripts/installed-test-queue.cs",
+        "scripts/installed-session-proof.mjs",
         "scripts/installed-queue-proof.mjs",
         "scripts/installed-queue-proof.test.mjs",
         "scripts/installed-test-sable.cs"
@@ -1710,6 +1711,7 @@
         "docs/dev/INSTALLED_TEST_SESSION.md",
         "scripts/installed-test-sable.cs",
         "scripts/installed-sable-fixtures.mjs",
+        "scripts/installed-session-proof.mjs",
         "scripts/installed-sable-proof.mjs",
         "scripts/installed-sable-proof.test.mjs",
         "source/frontend/tests/helpers/asset-evidence.ts",
@@ -1717,6 +1719,7 @@
         "examples/black-cat/README.md"
       ],
       "notes": [
+        "For November 8 evidence recovery, follow docs/dev/TODO.md to the partial recovery record. Attended and isolated receipts differ.",
         "Expand workflow__installed_product_tests for the shared session runner, profile attestation and job/desktop/cancellation lifecycle.",
         "Test-only artifacts and generated fixtures; no product dependency, producer recipe, private P7C content or consumer engine.",
         "Expand feature__retarget_assistance or feature__animal_chain_assistance only when changing the product mapping/bake contract."
