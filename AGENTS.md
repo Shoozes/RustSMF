@@ -14,6 +14,19 @@ Prioritize correctness and readability over cleverness.
 TypeScript React in the front
 Rust in the backend/main source
 
+## Local Gknome tools
+
+Use `run.ps1` or `run.bat` for the public application tasks. Maintainers
+with the local Gknome foundation can use `run.cmd` for the controller,
+`run.cmd doctor` for its health and `run.cmd verify` for the same RustSMF
+verification gate. The optional native companion is headless-only and
+never owns a menu. Keep the original controller settings in
+`.tools/rustsmf-controller.json` and the publication policy below.
+
+Use `summary_bank.json` and `node scripts/generate-context.mjs --group <group> --out -`
+for project routes. The local foundation has its own maintenance routes.
+Read [the project spec](docs/PROJECT_SPEC.md) for command and ownership details.
+
 ## Quiet Installed-App Checks
 
 For RustSMF installed-app acceptance, use

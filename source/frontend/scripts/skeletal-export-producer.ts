@@ -14,6 +14,8 @@ const EXPORTER_FILES = [
   'source/frontend/scripts/skeletal-export-producer.ts',
   'source/frontend/src/utils/skeletalExport.ts',
   'source/frontend/src/utils/skeletalTwoKeyExportBoundary.ts',
+  'source/frontend/src/utils/renameExportDirectory.ts',
+  'source/frontend/src/utils/exportStaging.ts',
   'source/frontend/src/utils/skeletalExportGeneration.ts',
   'source/frontend/src/utils/skeletalExportJob.ts',
   'source/frontend/src/utils/skeletalConditioning.ts',

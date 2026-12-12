@@ -2,13 +2,12 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   lstat,
   mkdir,
-  open,
   readdir,
   readFile,
-  rename,
-  rm,
 } from 'node:fs/promises';
 import path from 'node:path';
+import { removeExportStaging, replaceCurrentPointer, writeFresh } from './exportStaging';
+import { renameExportDirectory } from './renameExportDirectory';
 
 export const SKELETAL_EXPORT_MANIFEST_SCHEMA = 'gaim.skeletal-export-generation.v1';
 export const SKELETAL_EXPORT_CURRENT_SCHEMA = 'gaim.skeletal-export-current.v1';
@@ -74,13 +73,6 @@ export function inheritedConditioningRecipeInput(recipe: unknown, expectedSha256
   return { role: 'conditioning-recipe', sha256: digest, bytes: bytes.byteLength };
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
-  if (!signal?.aborted) return;
-  const error = signal.reason instanceof Error ? signal.reason : new Error('Skeletal generation cancelled.');
-  error.name = 'AbortError';
-  throw error;
-}
-
 function canonicalInputs(inputs: readonly SkeletalExportInput[]): SkeletalExportInput[] {
   const result = inputs.map(input => ({ ...input }));
   result.sort((left, right) => left.role < right.role ? -1 : left.role > right.role ? 1 : 0);
@@ -113,9 +105,9 @@ export async function publishConditionedSkeletalInput(model: Uint8Array, recipe:
         options.signal?.throwIfAborted(); await writeFresh(path.join(staging, name), bytes);
         await options.afterStep?.(name === 'report.json' ? 'manifest' : name === 'model.glb' ? 'asset' : 'mapping');
       }
-      options.signal?.throwIfAborted(); await rename(staging, directory);
+      await renameExportDirectory(staging, directory, options.signal);
     } catch (error) {
-      await rm(staging, { recursive: true, force: true });
+      await removeExportStaging(staging, error, options.signal);
       throw error;
     }
   }
@@ -127,37 +119,6 @@ async function ensureRealDirectory(directory: string): Promise<void> {
   const details = await lstat(directory);
   if (!details.isDirectory() || details.isSymbolicLink()) {
     throw new Error(`Skeletal generation root must be a real directory: ${directory}`);
-  }
-}
-
-async function writeFresh(filePath: string, bytes: Uint8Array): Promise<void> {
-  const handle = await open(filePath, 'wx');
-  try {
-    await handle.writeFile(bytes);
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
-}
-
-async function replaceCurrentPointer(filePath: string, value: unknown): Promise<void> {
-  const details = await lstat(filePath).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return null;
-    throw error;
-  });
-  if (details?.isSymbolicLink() || (details && !details.isFile())) {
-    throw new Error(`Skeletal current pointer must be a regular file or absent: ${filePath}`);
-  }
-  const temporary = path.join(
-    path.dirname(filePath),
-    `.${path.basename(filePath)}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`,
-  );
-  try {
-    await writeFresh(temporary, normalizedSkeletalJsonBytes(value));
-    await rename(temporary, filePath);
-  } catch (error) {
-    await rm(temporary, { force: true }).catch(() => undefined);
-    throw error;
   }
 }
 
@@ -192,10 +153,10 @@ export async function publishSkeletalExportGeneration(
   files: SkeletalExportArtifacts,
   options: SkeletalExportPublicationOptions,
 ): Promise<PublishedSkeletalExportGeneration> {
-  throwIfAborted(options.signal);
+  options.signal?.throwIfAborted();
   const generationRoot = path.resolve(options.generationRoot);
   await ensureRealDirectory(generationRoot);
-  throwIfAborted(options.signal);
+  options.signal?.throwIfAborted();
   const currentPointer = options.currentPointer ? path.resolve(options.currentPointer) : undefined;
   const pointerParent = currentPointer ? path.dirname(currentPointer) : undefined;
   const samePath = (left: string, right: string): boolean => process.platform === 'win32'
@@ -290,15 +251,14 @@ export async function publishSkeletalExportGeneration(
         ['references', 'references.json'],
         ['manifest', 'manifest.json'],
       ] as const) {
-        throwIfAborted(options.signal);
+        options.signal?.throwIfAborted();
         await writeFresh(path.join(staging, name), expected.get(name)!);
         await options.afterStep?.(step);
-        throwIfAborted(options.signal);
+        options.signal?.throwIfAborted();
       }
-      throwIfAborted(options.signal);
-      await rename(staging, directory);
+      await renameExportDirectory(staging, directory, options.signal);
     } catch (error) {
-      await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+      await removeExportStaging(staging, error, options.signal);
       if (options.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) {
         throw new Error(`Skeletal generation ${id} was cancelled before publication; staging was removed.`);
       }
@@ -315,11 +275,11 @@ export async function publishSkeletalExportGeneration(
 
   if (currentPointer) {
     try {
-      await replaceCurrentPointer(currentPointer, {
+      await replaceCurrentPointer(currentPointer, normalizedSkeletalJsonBytes({
         schema: SKELETAL_EXPORT_CURRENT_SCHEMA,
         generationId: id,
         manifest: `${id}/manifest.json`,
-      });
+      }));
     } catch (error) {
       const detail = error instanceof Error ? ` ${error.message}` : '';
       throw new Error(`Skeletal generation ${id} is complete at ${directory}; current pointer was not updated or verified.${detail}`);

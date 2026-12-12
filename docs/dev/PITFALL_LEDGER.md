@@ -82,7 +82,15 @@ Last reviewed: 2026-09-25 (stable PL IDs and Guard references plus v0.2 palette,
 ### Q: What pitfall are we preventing?
 
 **ID:** PL-003
-**Guard:** `source/frontend/src/utils/gameReadyGeneration.test.ts`
+**Guard:** `source/frontend/src/utils/gameReadyGeneration.test.ts`, `source/frontend/src/utils/skeletalExportGeneration.test.ts`, `source/frontend/src/utils/exportStaging.test.ts`, `source/frontend/src/utils/renameExportDirectory.test.ts`
+
+**Windows follow-up (resolved, 2026-12-11):** A held manifest reproduced
+`EPERM` on the final rename. The prior implementation also reported
+`staging was removed` after an unsuccessful cleanup. Retry only the atomic
+rename on a Windows lock and check for a competing output before retrying.
+On cleanup failure, retain the original cause and identify the affected
+path. Acquire pointer-file ownership by exclusive open before attempting
+cleanup. [Reproduction and proof](HISTORY.md#export-staging-20261211).
 
 
 **What:** Individually staged and synchronized output files can still expose a mixed game-ready generation after a failure or concurrent producer run.

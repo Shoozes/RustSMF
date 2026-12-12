@@ -1,28 +1,22 @@
 # RustSMF App State
 
-Last reviewed: 2026-11-08
-
-<!-- AI-edited: 2026-11-08 | agent=Codex/root | task=owned-cleanup | change=refresh continuation and correct package source coverage -->
+Last reviewed: 2026-12-11
 
 ## Continuation checkpoint
 
-Export-cleanup source was published in `e19d7cc` with the history correction in
-`b9fd67f`. The recorded full verify, 39 focused units, 15 queue browser cases and
-installed queue proof remain historical results; this maintenance pass did not
-rerun them. The 2026-11-08 explicitly authorized attended installed observation
-now closes the selected visual criterion; [TODO.md](TODO.md) retains only
-policy-blocked housekeeping. The installed record binds the exact binary, new
-three-clip fixture, captures, playback and independent output proof.
+The game-ready and skeletal CLIs share export staging and pointer handling.
+On Windows they retry a busy folder rename for up to six waits totalling
+630 ms. Cancellation, a competing destination or a failed path check stops
+the retry. If cleanup is blocked, the error includes the original failure
+and the affected path. See [export checks](HISTORY.md#export-staging-20261211)
+and the `workflow__export_publication` route.
 
-The retained `export-cleanup-recheck-20261102` run contains `summary.json`, the
-source manifest, package/install identities, native receipt and independent
-output proof. Keep its required bytes and fixed paths. Its temporary candidate
-clone and the separately approved debug cache are now absent on the 2026-11-08
-recheck. The operator reported removing the debug cache; the clone removal
-method is unknown. Earlier receipts keep their historical blocked status. No active experiment is launched
-by this maintenance pass. Use `pwsh -NoProfile -File .\run.ps1 -Task context`
-for continuation-document checks; builds require the existing pinned tools and
-npm dependencies.
+See [TODO](TODO.md) for remaining housekeeping.
+Keep [the November 29 weight-paint installer](HISTORY.md#live-weight-paint-20261129)
+separate from the November 2 installed queue checks and the public preview.
+The [attended observation](HISTORY.md#installed-attended-observation-20261108)
+remains a historical result. Its original run was unavailable at recheck.
+Run `pwsh -NoProfile -File .\run.ps1 -Task context` for integrity and route checks.
 
 ## Standalone product boundary
 
@@ -364,7 +358,7 @@ option behavior unchanged; GaimEngine V4 receiving remains independent.
 | `src/utils/rigMapping.ts`, `rigCompatibility.ts`, `animationRetarget.ts`, `naturalRetarget.ts` | Explicit rig mapping, normalized rest-proportion comparison, rest/reference-relative clip transfer, and pure target-length/contact/leg-limit policy. |
 | `src/utils/retargetProfile.ts`, `retargetReference.ts`, `src/components/RetargetProfileControls.tsx` | Strict path-free profiles, local rotation calibration, and import/edit/export/reapply. |
 | `src/utils/gameReadyJob.ts`, `gameReadyValidation.ts` | Pure v2 job-schema validation and sampled skin/rig/clip/deformation checks. |
-| `src/utils/gameReadyGeneration.ts`, `scripts/game-ready-producer.ts` | Canonical producer/input binding, executable-dependency source identity, immutable generation publication, manifest hashing, and current-pointer replacement. |
+| `src/utils/gameReadyGeneration.ts`, `scripts/game-ready-producer.ts`, `renameExportDirectory.ts`, `exportStaging.ts` | Source and input hashes bind immutable exports. Both CLIs retry Windows folder locks before updating the current pointer. |
 | `scripts/game-ready-cli.ts`, `node-three-runtime.ts`, `bounded-file-read.ts`, `scripts/check-game-ready-dependencies.mjs`, `src/utils/gameReadyCli.test.ts` | Same-handle bounded local input, MIME-correct Node image/canvas behavior, end-to-end job composition, normalized mapping/report generation, neutral CLI proof, and the guard against undeclared game/engine checkout dependencies. |
 | `src/utils/fittedRigTiming.ts`, `fittedRigVerification.ts`, `scripts/fit-rig-preview.ts` | Exact grid-plus-terminal timing, strict all-clip vertex equivalence, and hash-bound three-state comparison evidence. |
 | `src/utils/modelResourceBundle.ts` | Bounded, normalized multi-file model resources, URI resolution, object-URL ownership, missing/ambiguous/traversal guards, and cleanup. |
@@ -519,22 +513,5 @@ the existing solver and rejecting invalid source knees or exceeded correction
 limits without partial output. [TRANSITION_BAKE.md](TRANSITION_BAKE.md) owns the
 input contract, bounds, vendoring requirements, and native/browser WASM proof.
 
-<!-- AI-edited: 2026-10-24 | agent=Codex/root | task=p7c-plural-union-boundary | change=closed bounded union sampling with renewed runtime proof and retained physical failures -->
-
-<!-- AI-edited: 2026-10-24 | agent=Codex/root | task=p7c-span-integration | change=routed bounded span authoring and independent reference preservation -->
-
-AI-edited: 2026-10-30 | agent=Codex/root | task=installed-isolated-picker | change=distinguish proven test-only picker route from pending native queue and Sable acceptance
-
-AI-edited: 2026-10-30 | agent=Codex/root | task=installed-native-queue | change=record qualified native queue case and retain remaining product acceptance boundaries
-
-AI-edited: 2026-10-30 | agent=Codex/root | task=native-profile | change=qualify opt-in native isolation and retain earlier shared recovery impact explicitly
-
-AI-edited: 2026-11-01 | agent=Codex/root | task=installed-sable-workflows | change=record completed functional Sable workflows and separate remaining observation limits
-
-<!-- AI-edited: 2026-11-08 | agent=Codex/root | task=sable-review-cleanup | change=align public scope and current verified continuation -->
-
-<!-- AI-edited: 2026-11-08 | agent=Codex/root | task=installed-attended-observation | change=record completed selected visual criterion and remaining scope -->
-
-<!-- AI-edited: 2026-11-08 | agent=Codex/root | task=sable-closeout-publish | change=polish candidate scope and account for retained owned cache -->
-<!-- AI-edited: 2026-11-17 | agent=Codex/root | task=web-edition | change=record hosted editor and manual project persistence -->
-<!-- AI-edited: 2026-11-29 | agent=Codex/root | task=weight-paint | change=document live weight colors and batched brush edits -->
+---
+AI-edited: 2026-12-11T20:01:58-05:00 | agent=Codex/root | task=docs | change=map shared export staging and package evidence

@@ -2,11 +2,10 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   lstat,
   mkdir,
-  open,
-  rename,
-  rm,
 } from 'node:fs/promises';
 import path from 'node:path';
+import { removeExportStaging, replaceCurrentPointer, writeFresh } from './exportStaging';
+import { renameExportDirectory } from './renameExportDirectory';
 
 export const GAME_READY_MANIFEST_SCHEMA = 'rustsmf.game-ready-manifest.v2';
 export const GAME_READY_GENERATION_BINDING_SCHEMA = 'rustsmf.game-ready-generation-binding.v1';
@@ -68,13 +67,6 @@ function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
-  if (!signal?.aborted) return;
-  const error = signal.reason instanceof Error ? signal.reason : new Error('Game-ready publication cancelled.');
-  error.name = 'AbortError';
-  throw error;
-}
-
 export function normalizedJsonBytes(value: unknown): Uint8Array {
   return new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
 }
@@ -101,45 +93,14 @@ async function ensureRealDirectory(directory: string): Promise<void> {
   }
 }
 
-async function writeFresh(filePath: string, bytes: Uint8Array): Promise<void> {
-  const handle = await open(filePath, 'wx');
-  try {
-    await handle.writeFile(bytes);
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
-}
-
-async function updateCurrentPointer(filePath: string, value: unknown): Promise<void> {
-  const details = await lstat(filePath).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return null;
-    throw error;
-  });
-  if (details?.isSymbolicLink() || (details && !details.isFile())) {
-    throw new Error(`Current pointer must be a regular file or absent: ${filePath}`);
-  }
-  const temporary = path.join(
-    path.dirname(filePath),
-    `.${path.basename(filePath)}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`,
-  );
-  try {
-    await writeFresh(temporary, normalizedJsonBytes(value));
-    await rename(temporary, filePath);
-  } catch (error) {
-    await rm(temporary, { force: true }).catch(() => undefined);
-    throw error;
-  }
-}
-
 export async function publishGameReadyGeneration(
   files: GameReadyGenerationFiles,
   options: GameReadyPublicationOptions,
 ): Promise<GameReadyPublishedGeneration> {
-  throwIfAborted(options.signal);
+  options.signal?.throwIfAborted();
   const generationRoot = path.resolve(options.generationRoot);
   await ensureRealDirectory(generationRoot);
-  throwIfAborted(options.signal);
+  options.signal?.throwIfAborted();
   const currentPointer = options.currentPointer ? path.resolve(options.currentPointer) : undefined;
   if (currentPointer && path.dirname(currentPointer) !== generationRoot) {
     throw new Error('Current pointer must be a direct child of the generation root.');
@@ -201,16 +162,15 @@ export async function publishGameReadyGeneration(
       ['report', 'report.json', reportBytes],
       ['manifest', 'manifest.json', normalizedJsonBytes(manifest)],
     ] as const) {
-      throwIfAborted(options.signal);
+      options.signal?.throwIfAborted();
       await writeFresh(path.join(staging, name), bytes);
       await options.afterStep?.(step);
-      throwIfAborted(options.signal);
+      options.signal?.throwIfAborted();
     }
-    throwIfAborted(options.signal);
-    await rename(staging, directory);
+    await renameExportDirectory(staging, directory, options.signal);
   } catch (error) {
     if (options.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) {
-      await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+      await removeExportStaging(staging, error, options.signal);
       throw new Error(`Game-ready generation ${id} was cancelled before publication; staging was removed.`);
     }
     const detail = error instanceof Error ? ` ${error.message}` : '';
@@ -226,11 +186,11 @@ export async function publishGameReadyGeneration(
 
   if (currentPointer) {
     try {
-      await updateCurrentPointer(currentPointer, {
+      await replaceCurrentPointer(currentPointer, normalizedJsonBytes({
         $schema: 'rustsmf.game-ready-current.v1',
         generation: id,
         manifest: `${id}/manifest.json`,
-      });
+      }));
     } catch (error) {
       const detail = error instanceof Error ? ` ${error.message}` : '';
       throw new Error(`Game-ready generation ${id} was published at ${directory}; current pointer was not updated.${detail}`);

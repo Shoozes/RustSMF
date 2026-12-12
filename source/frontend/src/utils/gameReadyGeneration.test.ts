@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import {
+import fs, {
   lstat,
   mkdtemp,
   readFile,
@@ -196,6 +196,29 @@ test('cancellation before the generation rename removes staging and preserves th
     assert.equal(entries.some((name) => name.startsWith('.rustsmf-staging-')), false);
     assert.deepEqual((await readdir(baseline.directory)).sort(), ['job.json', 'manifest.json', 'mapping.json', 'model.glb', 'report.json']);
   } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('a cancelled export reports a locked staging path and keeps the prior pointer', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'game-ready-locked-'));
+  const currentPointer = path.join(root, 'current.json');
+  const controller = new AbortController();
+  const reason = new Error('stop export');
+  try {
+    await writeFile(currentPointer, 'prior');
+    t.mock.method(fs, 'rm', async () => { throw new Error('busy manifest'); });
+    await assert.rejects(publishGameReadyGeneration(fixture(), {
+      generationRoot: root, currentPointer, signal: controller.signal,
+      afterStep(step) { if (step === 'manifest') controller.abort(reason); },
+    }), { name: 'AbortError', message: /stop export.*Could not remove staging at .*\.rustsmf-staging-.*busy manifest/ });
+    assert.equal(reason.name, 'Error');
+    assert.equal(await readFile(currentPointer, 'utf8'), 'prior');
+    const entries = await readdir(root);
+    assert.equal(entries.length, 2);
+    assert.ok(entries.some(name => name.startsWith('.rustsmf-staging-')));
+  } finally {
+    t.mock.restoreAll();
     await rm(root, { recursive: true, force: true });
   }
 });

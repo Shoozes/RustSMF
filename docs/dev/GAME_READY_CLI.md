@@ -27,7 +27,7 @@ Use `rustsmf.game-ready-job.v3` when the target already has the materials to kee
 }
 ```
 
-The v3 job uses the same `coordinates`, `rig`, `output`, and `provenance` contracts as v2. Inputs are bounded and read from local files only. SIGINT/SIGTERM cancellation is cooperative at bounded-read, load, validation, and pre-publication boundaries; after atomic generation commit begins, it completes publication. A cancelled pre-commit run leaves the current pointer and prior generations unchanged.
+The v3 job uses the same `coordinates`, `rig`, `output`, and `provenance` contracts as v2. Inputs are bounded and read from local files only. SIGINT and SIGTERM cancel cooperatively during reads, loading, validation and Windows rename waits. Once the rename succeeds, publication completes. Earlier cancellation preserves the current pointer and prior generations. If cleanup fails, the error identifies the affected path and the original cause.
 
 For calibrated mappings, optional `rootMotionScale` supplies a positive finite
 translation multiplier instead of automatic mapped-height scaling; it cannot

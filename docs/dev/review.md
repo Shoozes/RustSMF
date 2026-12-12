@@ -1,33 +1,32 @@
 # RustSMF Review Snapshot
 
-Last reviewed: 2026-11-17
+Last reviewed: 2026-12-11
 
-Current behavior belongs in [APP_STATE.md](APP_STATE.md), selected work and
-completion criteria in [TODO.md](TODO.md), and dated command/source evidence in
-[HISTORY.md](HISTORY.md).
+## Local export review
+
+On `main` at `f088d28`, the eight files in the Windows rename receipt
+matched the local candidate at intake. That repair passed 756 frontend tests.
+
+The review reproduced a second failure. Cancelling with a locked manifest
+reported successful staging removal while the folder remained. The repair
+reports both failures, protects competing pointer files and leaves prior
+exports intact. [History](HISTORY.md#export-staging-20261211) records the
+real lock test. All 752 original frontend tests, eight new regressions
+and 14 Rust checks passed after both fixes.
+No new installed or hosted acceptance was performed.
+
+<!-- AI-edited: 2026-12-11T20:01:58-05:00 | agent=Codex/root | task=review | change=record both Windows export fixes and verification -->
 
 ## GLB preview export and context routing
 
-Reviewed clean `main` at `865eaff` against `5036beb`, covering direct GLB
-export, playback, queued capture, and the context and project integrity gates.
-The retained Model download and Blender receipt matched their recorded hashes.
-The independent Blender result confirms rest fidelity and zero evaluated mesh
-and root delta over 180 samples for the pinned fixture.
-
-The Export workspace still serialized the preview pose. A browser regression
-exported a root offset of `0.00277` on the baseline and the exact imported
-translation and rotation after the repair. Direct GLB export now shares the
-preview-pose handling between Model and Export. The context validator also
-passed after rebudgeting overlapping routes and routing the GLB-specific tests
-through their own group.
-The production browser build passed the autoplay and sibling-order export
-tests. The GLB, playback, and queue-snapshot unit tests, test typecheck, and
-focused ESLint checks also passed.
-
-The review also reproduced an animated morph target serializing its sampled
-value as the default. The [follow-up](HISTORY.md#glb-morph-defaults-20261117)
-records the repair and proof. The installed preview and consumer-engine
-qualification retain their existing scope.
+The November 17 review compared `865eaff` with `5036beb`. The pinned Blender
+fixture retained rest fidelity and zero mesh and root delta over 180 samples.
+The Export workspace serialized a preview offset of `0.00277` before repair.
+The browser regression then recovered the imported translation and rotation.
+Model and Export share the underlying pose. Autoplay, sibling order, playback,
+queue snapshots, test types, lint and focused context checks passed.
+The [morph follow-up](HISTORY.md#glb-morph-defaults-20261117) closed the
+sampled default issue. Installed and consumer acceptance remain separate.
 
 <!-- AI-edited: 2026-11-17 | agent=Codex/root | task=review-recheck-cleanup | change=record GLB workspace and context gate findings -->
 

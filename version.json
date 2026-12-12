@@ -1,0 +1,17 @@
+{
+  "schema": "gknome_project_version_v1",
+  "app": "RustSMF",
+  "slug": "RustSMF",
+  "version": "0.2.1",
+  "channel": "preview",
+  "created_at_utc": "2026-12-11T23:56:21Z",
+  "template": {
+    "id": "gknome-standard",
+    "version": "0.0.005",
+    "canonical_semver": "0.0.5"
+  },
+  "runtime": {
+    "minimum_powershell": "5.1",
+    "python_required": false
+  }
+}

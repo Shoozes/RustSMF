@@ -22,8 +22,27 @@ git/
 github/
 
 # Tools and metadata
+# gknome-source-distribution:begin
+# Local Gknome maintainers: public and private repositories.
 /.tools/
 /.agents/
+/run.cmd
+/scripts/run.ps1
+/scripts/run-cmd.ps1
+/scripts/run.sh
+/scripts/share.ps1
+/scripts/project-tasks.ps1
+/tests/foundation/**
+/gknome.shared.json
+/scripts/run-shared.ps1
+# gknome-source-distribution:end
+/.gknome/
+/.artifacts/
+/.runtime/
+/.tools/.secrets/
+/.tools/secrets/
+/.tools/local/
+/.agents/local/
 /_gen_controller.pyw
 /_generate_structure.py
 /docs/references/old-src/GLBtoSMF/_generate_structure.py

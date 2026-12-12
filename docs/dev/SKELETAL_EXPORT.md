@@ -76,9 +76,9 @@ The optional `currentPointer` is restricted to a direct child of
 manifest is last and a directory rename publishes the complete generation. The
 current pointer is replaced only afterward. Existing generations are immutable
 and reused only when their exact four-file set and bytes match. Cancellation
-before publication removes staging and leaves the current pointer unchanged. If pointer replacement fails,
-the complete immutable generation remains available and the prior pointer is
-left in place; the CLI reports both paths/statuses.
+before publication leaves the current pointer unchanged. If a lock prevents
+cleanup, the error identifies the staging path and the original failure.
+If pointer replacement fails, the complete generation and prior pointer remain.
 
 ## Explicit clip selection
 

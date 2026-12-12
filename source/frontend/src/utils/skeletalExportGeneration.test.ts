@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import fs, { lstat, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -209,6 +209,26 @@ test('failed and cancelled pre-commit writes preserve the prior accepted generat
     assert.deepEqual((await readdir(root)).filter(name => /^[a-f0-9]{64}$/.test(name)), [baseline.id]);
     await lstat(baseline.directory);
   } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('skeletal and conditioned failures preserve the original error when cleanup also fails', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'skeletal-locked-'));
+  const currentPointer = path.join(root, 'current.json');
+  const options = { generationRoot: root, afterStep() { throw new Error('bad input'); } };
+  try {
+    await writeFile(currentPointer, 'prior');
+    t.mock.method(fs, 'rm', async () => { throw new Error('busy file'); });
+    await assert.rejects(publishSkeletalExportGeneration(fixture(), { ...options, currentPointer }),
+      /bad input.*Could not remove staging at .*\.rustsmf-skeletal-staging-.*busy file/);
+    const bytes = new Uint8Array([1]);
+    await assert.rejects(publishConditionedSkeletalInput(bytes, bytes, bytes, options),
+      /bad input.*Could not remove staging at .*\.rustsmf-conditioning-.*busy file/);
+    assert.equal(await readFile(currentPointer, 'utf8'), 'prior');
+    assert.equal((await readdir(root)).filter(name => name.startsWith('.rustsmf-')).length, 2);
+  } finally {
+    t.mock.restoreAll();
     await rm(root, { recursive: true, force: true });
   }
 });

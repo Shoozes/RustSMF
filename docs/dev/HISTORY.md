@@ -1,5 +1,30 @@
 # RustSMF History
 
+<a id="export-staging-20261211"></a>
+## 2026-12-11 - Windows export and cleanup review
+
+The Windows rename failure reproduced both through the local Gknome
+controller and directly on `main` at `f088d28`. The
+`windows-export-rename-20261211-f088d28-3ad24d6` result binds eight changed
+files to a full pass. All 752 original tests and four new ones passed.
+A Windows handle held the staged manifest open and the initial rename
+returned `EPERM`. Releasing the handle allowed one completed generation
+and one pointer update. This supersedes the application failure in the
+[adoption record](../work/done/PROJECT-SPEC-SPRINT-001.md) for that source.
+
+Cancellation exposed a separate failure. With the handle held throughout
+cleanup, the old error claimed removal while the staging folder remained.
+The same probe after repair reported the original cancellation, affected
+path and `EBUSY`. Both runs kept the old pointer. The test released the
+handle and removed the fixture afterward. The 19 export checks cover
+locked cleanup, filename collisions, retry bounds and existing generations.
+The full `run.cmd verify` passed all 760 frontend tests and 14 Rust checks.
+Comparing test names confirmed all 752 original cases and eight new
+regressions. See `export-cleanup-20261211-f088d28-8661dab` under the RustSMF
+evidence runs. The CLI proof is independent of Windows installer acceptance.
+
+<!-- AI-edited: 2026-12-11T20:01:58-05:00 | agent=Codex/root | task=closeout | change=record verified export regressions and original test coverage -->
+
 <a id="live-weight-paint-20261129"></a>
 ## 2026-11-29 - Live skin weights and large-brush timing
 

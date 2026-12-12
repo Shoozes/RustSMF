@@ -7,7 +7,12 @@ libraries and installed development toolchains remain ordinary prerequisites.
 
 ## Selected candidate
 
-The current local package is the follow-up export-cleanup candidate built from
+The [November 29 weight-paint installer](HISTORY.md#live-weight-paint-20261129)
+has its own brush and playback results. The December CLI changes have local
+source verification only. Recover the original [attended Sable evidence](HISTORY.md#installed-attended-observation-20261108)
+before reusing that result for a release.
+
+The November 2 installed queue candidate was built from
 the local worktree based on `f099e37ed1d0c855412d67766507359b4fe029d6`. Its
 installer SHA-256 is
 `ea27cd5d54beb35f9df81dd429b38afad40c69d53676174f9e3a138a18dcdd88`; its
@@ -44,7 +49,7 @@ not renew that entire historical matrix.
 | Predictable browser routing | Direct default and `-NoGenEye` agree; ambient/sibling controls and explicit integration failure controls pass. |
 | Isolated build and verification | Source-only copy passed verify (723 frontend tests, 14 Rust checks), browser 212, journeys 13, strict visuals 3, retarget/transition native-WASM proof and desktop smoke. |
 | Ordinary exporters | Generated native-contact CLI success/refusal and job cancellation passed in verify; retained consumer proof is not renewed. |
-| Installed workflows | Earlier model/ZIP/project/Help/second-install evidence retains its original epoch. The current follow-up package passes installed queue write-failure/retry with independent output proof, default recovery unchanged, registration restored byte-for-byte and owned cleanup complete. Sable transfer/animal assistance remains bound to the 2026-11-01 candidate. One dropdown selection route is qualified. New attended pixels and playback cover the selected executable with the three-clip fixture; broader selection remains unclaimed. |
+| Installed workflows | Earlier model/ZIP/project/Help/second-install evidence retains its original epoch. The November 2 package passed installed queue write-failure/retry with independent output proof, default recovery unchanged, registration restored byte-for-byte and owned cleanup complete. Sable transfer/animal assistance remains bound to the 2026-11-01 candidate. One dropdown selection route is qualified. The November 8 attended pixels and playback cover the selected executable with the three-clip fixture; broader selection remains unclaimed. |
 | Local package | The installer and all seven installed-file hashes are retained for the focused follow-up candidate. This does not renew other installed workflows or the full historical matrix. The bounded attended visual criterion passed; public release replacement remains a separate decision. |
 
 The [2026-10-26 review record](HISTORY.md#standalone-review-20261026) binds
